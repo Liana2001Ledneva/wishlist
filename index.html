@@ -39,11 +39,12 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 /* ===== ВЕБ-ВЕРСИЯ: боковая панель. Телефон и планшет не затрагиваются ===== */
 #hud{display:none}
 
-/* от 1100: колонка перестаёт липнуть к левому краю,
-   а звёздный фон растягивается на всё окно вместо прямоугольника */
+/* ===== ВЕБ-РАСКЛАДКА =====
+   Всё ниже включается от 1100 пикселей. Телефон из-за viewport всегда
+   сообщает ширину 1080, поэтому сюда не попадает и остаётся как был. */
+
 @media (min-width:1100px){
-  #page{margin-left:auto !important;margin-right:auto !important;background:none !important}
-  /* !important обязателен: у <body> есть инлайновый background, он перебивает таблицу стилей */
+  /* звёздный фон на всё окно; !important нужен из-за инлайнового background у body */
   body{
     background-color:#352777 !important;
     background-image:
@@ -56,23 +57,85 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
     background-position:0 0,43px 61px,0 0,0 0,0 0 !important;
     background-attachment:fixed,fixed,fixed,fixed,fixed !important;
   }
+
+  /* колонка перестаёт быть жёсткой: тянется по окну до разумного предела */
+  #page{
+    width:auto !important;
+    max-width:1340px !important;
+    /* искры расставлены координатами под колонку 1080. Когда колонка уже,
+       крайние вылезают и дают горизонтальную прокрутку - подрезаем.
+       clip, а не hidden: hidden сделал бы прокручиваемый контейнер. */
+    overflow-x:clip;
+    margin:0 auto !important;
+    padding:30px 26px !important;
+    gap:22px !important;
+    background:none !important;
+  }
+
+  /* блоки поднимаем над искрами: искры остаются в промежутках,
+     но больше не ложатся поверх текста */
+  #page > div{position:relative;z-index:3}
+
+  /* подарки: сетка карточек вместо длинной ленты */
+  #gifts{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important;align-items:stretch}
+  /* карточки в ряду одной высоты, кнопка прижата к низу */
+  #gifts > div{flex-wrap:wrap !important;align-items:flex-start !important;align-content:space-between;gap:10px !important;padding:14px 16px !important}
+  #gifts > div > span{font-size:17px !important;line-height:1.1}
+  #gifts > div > div:nth-child(2){flex:1 1 0 !important;min-width:0;gap:4px !important}
+  #gifts > div > div:nth-child(2) > div:first-child{font-size:17px !important;line-height:1.3}
+  #gifts > div > div:nth-child(2) > div:nth-child(2){font-size:13px !important}
+  #gifts > div > div:nth-child(2) > div:last-child{font-size:10px !important}
+  #gifts > div > div:last-child{width:100% !important;flex-direction:row !important;gap:6px !important}
+  #gifts > div > div:last-child button{flex:1 1 auto}
+  .gbtn{font-size:11px !important;padding:11px 14px !important}
+  .gbtn.ghost{padding:8px 12px !important}
+
+  /* обменник: три объёма в ряд, подпись сверху */
+  #sec-cola{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important}
+  #sec-cola > :first-child{grid-column:1 / -1}
+  #sec-cola > .px{flex-direction:column !important}
+  #sec-cola > .px > div:first-child{width:100% !important;padding:12px 10px !important}
+  #sec-cola > .px > div:nth-child(2){padding:14px 16px !important}
+
+  /* воздух внутри блоков под монитор, а не под телефон */
+  #sec-quest{padding:22px 26px !important;gap:9px !important}
+  #sec-timer{padding:26px 24px !important;gap:12px !important}
+  #sec-npc > div:last-child > div{padding:16px 18px !important}
+  #dlg{padding:26px !important;gap:12px !important}
+  .fld{font-size:16px !important;padding:10px 12px !important}
 }
 
-/* от 1500: появляется панель, панель и колонка встают группой по центру */
-@media (min-width:1500px){
-  #page{margin-left:calc(max(24px,(100% - 1428px)/2) + 348px) !important;margin-right:auto !important}
+/* от 1180 рядом встаёт панель: body становится сеткой из двух колонок,
+   поэтому ничего не надо позиционировать вручную и ничего не перекрывается */
+@media (min-width:1180px){
+  body{
+    display:grid !important;
+    grid-template-columns:216px minmax(0,1fr);
+    gap:24px;
+    align-items:start;
+    max-width:1640px;
+    margin:0 auto !important;
+    padding:22px 22px 0 !important;
+  }
+  /* в разметке #page идёт раньше панели, поэтому колонки задаём явно */
+  #page{grid-column:2;grid-row:1;max-width:none !important;margin:0 !important;padding:8px 0 30px !important}
   #hud{
-    display:flex;flex-direction:column;gap:18px;
-    position:fixed;z-index:30;
-    left:max(24px,calc((100% - 1428px)/2));
-    top:24px;bottom:24px;width:300px;
+    grid-column:1;grid-row:1;
+    display:flex;flex-direction:column;gap:12px;
+    position:sticky;top:22px;
+    max-height:calc(100vh - 44px);
     overflow-y:auto;scrollbar-width:none;
     font-family:'IBM Plex Mono',monospace;color:#FFF8E7;
   }
   #hud::-webkit-scrollbar{display:none}
 }
 
-.hudbox{background:#1E1650;box-shadow:inset 0 0 0 3px #7C8CFF,inset 0 0 0 6px #FF8FD0;padding:18px 16px;flex-shrink:0}
+/* совсем широкий монитор: подарки в три колонки */
+@media (min-width:1560px){
+  #gifts{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+}
+
+.hudbox{background:#1E1650;box-shadow:inset 0 0 0 3px #7C8CFF,inset 0 0 0 6px #FF8FD0;padding:13px 12px;flex-shrink:0}
 .hudttl{font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:.08em;color:#8FF1FF;margin-bottom:12px}
 
 /* шапка панели */
@@ -83,7 +146,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 /* таймер */
 #hudCd{display:flex;gap:6px;justify-content:space-between}
 #hudCd div{flex:1;text-align:center}
-#hudCd b{display:block;font-family:'Press Start 2P',monospace;font-size:19px;color:#FFE66D;font-weight:400}
+#hudCd b{display:block;font-family:'Press Start 2P',monospace;font-size:15px;color:#FFE66D;font-weight:400}
 #hudCd span{display:block;font-family:'Press Start 2P',monospace;font-size:8px;color:#FFC2E6;margin-top:6px}
 
 /* полоса разобранного */
@@ -95,7 +158,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 /* навигация */
 #hudNav{display:flex;flex-direction:column;gap:2px}
 #hudNav a{
-  display:block;padding:10px 12px;text-decoration:none;
+  display:block;padding:8px 10px;text-decoration:none;
   font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.4;
   color:#FFF8E7;background:transparent;border:0;cursor:pointer;text-align:left;
 }
@@ -116,6 +179,24 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 
 /* чтобы заголовок раздела не упирался в верх окна при переходе */
 #sec-quest,#gifts,#sec-cola,#sec-timer,#sec-npc{scroll-margin-top:28px}
+</style>
+<style>
+/* Телефон и узкие экраны: возвращаем исходные крупные размеры.
+   Телефон всегда сообщает ширину 1080 из-за viewport, поэтому сюда попадает. */
+@media (max-width:1099px){
+  .fs84{font-size:84px !important}
+  .fs56{font-size:56px !important}
+  .fs50{font-size:50px !important}
+  .fs44{font-size:44px !important}
+  .fs34{font-size:34px !important}
+  .fs30{font-size:30px !important}
+  .fs24{font-size:24px !important}
+  .fs22{font-size:22px !important}
+  .fs20{font-size:20px !important}
+  .fs18{font-size:18px !important}
+  .fs16{font-size:16px !important}
+  .fs14{font-size:14px !important}
+}
 </style>
 </head>
 <body style="background: #352777">
@@ -175,35 +256,35 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 <svg class="gl" width="108" height="162" style="transform: rotate(6deg)" viewBox="0 0 24 36" shape-rendering="crispEdges" role="img" aria-label="Бутылка колы в шоке: пена рвётся наружу, крышка улетела, во рту дуделка"><rect x="2" y="0" width="2" height="1" fill="#E8283C"></rect><rect x="1" y="1" width="2" height="1" fill="#E8283C"></rect><rect x="8" y="1" width="1" height="1" fill="#FFF8E7"></rect><rect x="12" y="1" width="1" height="1" fill="#C9F6FF"></rect><rect x="15" y="1" width="1" height="1" fill="#FFF8E7"></rect><rect x="2" y="2" width="1" height="1" fill="#141026"></rect><rect x="7" y="2" width="3" height="1" fill="#FFF8E7"></rect><rect x="11" y="2" width="3" height="1" fill="#C9F6FF"></rect><rect x="15" y="2" width="2" height="1" fill="#FFF8E7"></rect><rect x="6" y="3" width="4" height="1" fill="#FFF8E7"></rect><rect x="10" y="3" width="4" height="1" fill="#C9F6FF"></rect><rect x="14" y="3" width="4" height="1" fill="#FFF8E7"></rect><rect x="19" y="3" width="1" height="1" fill="#8FF1FF"></rect><rect x="7" y="4" width="1" height="1" fill="#FFF8E7"></rect><rect x="8" y="4" width="2" height="1" fill="#C9F6FF"></rect><rect x="10" y="4" width="4" height="1" fill="#FFF8E7"></rect><rect x="14" y="4" width="2" height="1" fill="#C9F6FF"></rect><rect x="16" y="4" width="1" height="1" fill="#FFF8E7"></rect><rect x="5" y="5" width="1" height="1" fill="#C9F6FF"></rect><rect x="8" y="5" width="4" height="1" fill="#FFF8E7"></rect><rect x="12" y="5" width="2" height="1" fill="#C9F6FF"></rect><rect x="14" y="5" width="2" height="1" fill="#FFF8E7"></rect><rect x="10" y="6" width="4" height="1" fill="#FFF8E7"></rect><rect x="10" y="7" width="4" height="1" fill="#FFF8E7"></rect><rect x="10" y="8" width="4" height="1" fill="#FFF8E7"></rect><rect x="19" y="8" width="1" height="1" fill="#8FF1FF"></rect><rect x="4" y="9" width="1" height="1" fill="#8FF1FF"></rect><rect x="10" y="9" width="4" height="1" fill="#6B3420"></rect><rect x="10" y="10" width="4" height="1" fill="#6B3420"></rect><rect x="10" y="11" width="4" height="1" fill="#6B3420"></rect><rect x="9" y="12" width="6" height="1" fill="#6B3420"></rect><rect x="9" y="13" width="6" height="1" fill="#6B3420"></rect><rect x="20" y="13" width="1" height="1" fill="#C9F6FF"></rect><rect x="3" y="14" width="1" height="1" fill="#C9F6FF"></rect><rect x="8" y="14" width="8" height="1" fill="#6B3420"></rect><rect x="8" y="15" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="15" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="15" width="6" height="1" fill="#6B3420"></rect><rect x="7" y="16" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="16" width="1" height="1" fill="#141026"></rect><rect x="10" y="16" width="1" height="1" fill="#FFFFFF"></rect><rect x="11" y="16" width="3" height="1" fill="#6B3420"></rect><rect x="14" y="16" width="1" height="1" fill="#141026"></rect><rect x="15" y="16" width="1" height="1" fill="#FFFFFF"></rect><rect x="16" y="16" width="1" height="1" fill="#6B3420"></rect><rect x="7" y="17" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="17" width="2" height="1" fill="#141026"></rect><rect x="11" y="17" width="3" height="1" fill="#6B3420"></rect><rect x="14" y="17" width="2" height="1" fill="#141026"></rect><rect x="16" y="17" width="1" height="1" fill="#6B3420"></rect><rect x="21" y="17" width="1" height="1" fill="#FF8FD0"></rect><rect x="7" y="18" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="18" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="18" width="2" height="1" fill="#6B3420"></rect><rect x="12" y="18" width="1" height="1" fill="#141026"></rect><rect x="13" y="18" width="4" height="1" fill="#6B3420"></rect><rect x="20" y="18" width="1" height="1" fill="#FF8FD0"></rect><rect x="21" y="18" width="1" height="1" fill="#FF5FB8"></rect><rect x="7" y="19" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="19" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="19" width="1" height="1" fill="#6B3420"></rect><rect x="11" y="19" width="1" height="1" fill="#141026"></rect><rect x="12" y="19" width="1" height="1" fill="#6B3420"></rect><rect x="13" y="19" width="1" height="1" fill="#141026"></rect><rect x="14" y="19" width="6" height="1" fill="#FFE66D"></rect><rect x="20" y="19" width="1" height="1" fill="#FF8FD0"></rect><rect x="21" y="19" width="1" height="1" fill="#FF5FB8"></rect><rect x="7" y="20" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="20" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="20" width="2" height="1" fill="#6B3420"></rect><rect x="12" y="20" width="1" height="1" fill="#141026"></rect><rect x="13" y="20" width="4" height="1" fill="#6B3420"></rect><rect x="20" y="20" width="1" height="1" fill="#FF8FD0"></rect><rect x="21" y="20" width="1" height="1" fill="#FF5FB8"></rect><rect x="7" y="21" width="10" height="1" fill="#E8283C"></rect><rect x="21" y="21" width="1" height="1" fill="#FF8FD0"></rect><rect x="7" y="22" width="1" height="1" fill="#E8283C"></rect><rect x="8" y="22" width="3" height="1" fill="#FFFFFF"></rect><rect x="11" y="22" width="6" height="1" fill="#E8283C"></rect><rect x="7" y="23" width="3" height="1" fill="#E8283C"></rect><rect x="10" y="23" width="3" height="1" fill="#FFFFFF"></rect><rect x="13" y="23" width="4" height="1" fill="#E8283C"></rect><rect x="7" y="24" width="6" height="1" fill="#E8283C"></rect><rect x="13" y="24" width="3" height="1" fill="#FFFFFF"></rect><rect x="16" y="24" width="1" height="1" fill="#E8283C"></rect><rect x="7" y="25" width="10" height="1" fill="#E8283C"></rect><rect x="7" y="26" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="26" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="26" width="7" height="1" fill="#6B3420"></rect><rect x="7" y="27" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="27" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="27" width="7" height="1" fill="#6B3420"></rect><rect x="8" y="28" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="28" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="28" width="6" height="1" fill="#6B3420"></rect><rect x="8" y="29" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="29" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="29" width="6" height="1" fill="#6B3420"></rect><rect x="7" y="30" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="30" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="30" width="7" height="1" fill="#6B3420"></rect><rect x="7" y="31" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="31" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="31" width="7" height="1" fill="#6B3420"></rect><rect x="7" y="32" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="32" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="32" width="7" height="1" fill="#6B3420"></rect><rect x="8" y="33" width="8" height="1" fill="#6B3420"></rect></svg>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<div class="pf" style="font-size: 20px; color: #8FF1FF">LEVEL 25 · 27.12</div>
-<h1 class="pf" style="margin: 0; font-size: 84px; color: #FFE66D; text-shadow: 6px 6px 0 #FF5FB8, 0 0 24px #FF8FD0">ВИШЛИСТ</h1>
-<div style="font-size: 24px; color: #FF8FD0">PRESS START ▸ читай до конца</div>
+<div class="pf fs20" style="font-size: 14px; color: #8FF1FF">LEVEL 25 · 27.12</div>
+<h1 class="pf fs84" style="margin: 0; font-size: 54px; color: #FFE66D; text-shadow: 6px 6px 0 #FF5FB8, 0 0 24px #FF8FD0">ВИШЛИСТ</h1>
+<div class="fs24" style="font-size: 16px; color: #FF8FD0">PRESS START ▸ читай до конца</div>
 </div>
 </div>
 
 <div class="dots"></div>
 
 <div id="sec-quest" class="px" style="background: #FFE66D; color: #2B2973; padding: 36px 40px; display: flex; flex-direction: column; gap: 14px">
-<div style="font-size: 22px; font-weight: 700; letter-spacing: 0.1em">★ MAIN QUEST · ЦЕЛЬ</div>
-<div class="pf" style="font-size: 44px">Деньги</div>
-<div style="font-size: 24px; line-height: 1.4">Я в целом достаточно себя радую и еще порадую в ближайшее время: купила/куплю 3d принтер. Поэтому теперь главная миссия - возместить кредитной карты и жить спокойно. Пожалуйста. Подарок отличный, я буду сильно рада !</div>
-<div style="font-size: 22px; font-weight: 700">Ссылка на сбор: [скоро появится]</div>
+<div class="fs22" style="font-size: 15px; font-weight: 700; letter-spacing: 0.1em">★ MAIN QUEST · ЦЕЛЬ</div>
+<div class="pf fs44" style="font-size: 28px">Деньги</div>
+<div class="fs24" style="font-size: 16px; line-height: 1.4">Я в целом достаточно себя радую и еще порадую в ближайшее время: купила/куплю 3d принтер. Поэтому теперь главная миссия - возместить кредитной карты и жить спокойно. Пожалуйста. Подарок отличный, я буду сильно рада !</div>
+<div class="fs22" style="font-size: 15px; font-weight: 700">Ссылка на сбор: [скоро появится]</div>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
 <div class="px" style="background: #FF7A8A; color: #2B0F1A; padding: 30px; display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 30px; font-weight: 700">−1 HP</div>
-<div style="font-size: 22px; line-height: 1.4">Живые цветы, всякие маски, пенки и прочее мыльное, конфетки, носочки&nbsp;</div>
+<div class="fs30" style="font-size: 20px; font-weight: 700">−1 HP</div>
+<div class="fs22" style="font-size: 15px; line-height: 1.4">Живые цветы, всякие маски, пенки и прочее мыльное, конфетки, носочки&nbsp;</div>
 </div>
 <div class="px" style="background: #FF8FD0; color: #3A0F2A; padding: 30px; display: flex; flex-direction: column; gap: 12px">
-<div style="font-size: 30px; font-weight: 700">♥ БОНУС-УРОВЕНЬ</div>
-<div style="font-size: 22px; line-height: 1.4">Хочется подарить что-то вещевое к деньгам (или, не дай бог, вместо) — вот чему я буду рада:</div>
+<div class="fs30" style="font-size: 20px; font-weight: 700">♥ БОНУС-УРОВЕНЬ</div>
+<div class="fs22" style="font-size: 15px; line-height: 1.4">Хочется подарить что-то вещевое к деньгам (или, не дай бог, вместо) — вот чему я буду рада:</div>
 </div>
 </div>
 
-<div id="gifts" style="display: flex; flex-direction: column; gap: 12px"><div class="pf" style="font-size: 16px; color: #8FF1FF; text-align: center; padding: 30px">ЗАГРУЗКА…</div></div>
+<div id="gifts" style="display: flex; flex-direction: column; gap: 12px"><div class="pf fs16" style="font-size: 13px; color: #8FF1FF; text-align: center; padding: 30px">ЗАГРУЗКА…</div></div>
 
-<div style="display: flex; flex-direction: column; gap: 10px"><div class="pf" style="display: flex; justify-content: space-between; font-size: 16px; color: #FFE66D"><span>1UP · HI-SCORE 2712</span></div><div style="position: relative; margin: 0 -64px; width: 1080px; height: 100px; overflow: hidden; background: #1E1650">
+<div style="display: flex; flex-direction: column; gap: 10px"><div class="pf fs16" style="display: flex; justify-content: space-between; font-size: 13px; color: #FFE66D"><span>1UP · HI-SCORE 2712</span></div><div style="position: relative; margin: 0 -64px; width: 1080px; height: 100px; overflow: hidden; background: #1E1650">
 <div style="position: absolute; left: 0; right: 0; top: 0; height: 10px; background: #7C8CFF"></div>
 <div style="position: absolute; left: 0; right: 0; top: 10px; height: 5px; background: #FF8FD0"></div>
 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #7C8CFF"></div>
@@ -222,93 +303,93 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 <div id="sec-cola" style="display: flex; flex-direction: column; gap: 22px">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 10px">
-<div style="font-size: 24px; color: #8FF1FF; letter-spacing: 0.1em">ОБМЕННИК</div>
-<h2 class="pf" style="margin: 0; font-size: 50px; color: #FF8FD0; text-shadow: 5px 5px 0 #1A1850">Цветы → кола</h2>
-<div style="font-size: 24px; line-height: 1.4; max-width: 880px">Курс перевода цветов в колу — на ваше усмотрение. Но если берёте, опирайтесь на подсказки.</div>
+<div class="fs24" style="font-size: 16px; color: #8FF1FF; letter-spacing: 0.1em">ОБМЕННИК</div>
+<h2 class="pf fs50" style="margin: 0; font-size: 33px; color: #FF8FD0; text-shadow: 5px 5px 0 #1A1850">Цветы → кола</h2>
+<div class="fs24" style="font-size: 16px; line-height: 1.4; max-width: 880px">Курс перевода цветов в колу — на ваше усмотрение. Но если берёте, опирайтесь на подсказки.</div>
 </div>
 <svg class="gl" width="150" height="225" style="transform: rotate(-8deg)" viewBox="0 0 24 36" shape-rendering="crispEdges" role="img" aria-label="Бутылка колы в праздничном колпаке и очках-сердечках с высунутым языком"><rect x="12" y="0" width="2" height="1" fill="#FFE66D"></rect><rect x="12" y="1" width="2" height="1" fill="#FF8FD0"></rect><rect x="11" y="2" width="1" height="1" fill="#FF8FD0"></rect><rect x="12" y="2" width="2" height="1" fill="#FFE66D"></rect><rect x="14" y="2" width="1" height="1" fill="#FF8FD0"></rect><rect x="11" y="3" width="1" height="1" fill="#FFE66D"></rect><rect x="12" y="3" width="2" height="1" fill="#FF8FD0"></rect><rect x="14" y="3" width="1" height="1" fill="#FFE66D"></rect><rect x="10" y="4" width="2" height="1" fill="#FF8FD0"></rect><rect x="12" y="4" width="2" height="1" fill="#FFE66D"></rect><rect x="14" y="4" width="2" height="1" fill="#FF8FD0"></rect><rect x="10" y="5" width="2" height="1" fill="#FFE66D"></rect><rect x="12" y="5" width="2" height="1" fill="#FF8FD0"></rect><rect x="14" y="5" width="2" height="1" fill="#FFE66D"></rect><rect x="9" y="6" width="9" height="1" fill="#FF8FD0"></rect><rect x="13" y="7" width="3" height="1" fill="#E8283C"></rect><rect x="10" y="8" width="2" height="1" fill="#6B3420"></rect><rect x="12" y="8" width="2" height="1" fill="#E8283C"></rect><rect x="16" y="8" width="1" height="1" fill="#E8283C"></rect><rect x="10" y="9" width="4" height="1" fill="#6B3420"></rect><rect x="20" y="9" width="1" height="1" fill="#FF5FB8"></rect><rect x="3" y="10" width="1" height="1" fill="#FF8FD0"></rect><rect x="10" y="10" width="4" height="1" fill="#6B3420"></rect><rect x="10" y="11" width="4" height="1" fill="#6B3420"></rect><rect x="9" y="12" width="6" height="1" fill="#6B3420"></rect><rect x="9" y="13" width="6" height="1" fill="#6B3420"></rect><rect x="8" y="14" width="8" height="1" fill="#6B3420"></rect><rect x="7" y="15" width="1" height="1" fill="#FF5FB8"></rect><rect x="8" y="15" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="15" width="1" height="1" fill="#FF5FB8"></rect><rect x="10" y="15" width="4" height="1" fill="#6B3420"></rect><rect x="14" y="15" width="1" height="1" fill="#FF5FB8"></rect><rect x="15" y="15" width="1" height="1" fill="#6B3420"></rect><rect x="16" y="15" width="1" height="1" fill="#FF5FB8"></rect><rect x="6" y="16" width="1" height="1" fill="#FF5FB8"></rect><rect x="7" y="16" width="1" height="1" fill="#FFFFFF"></rect><rect x="8" y="16" width="6" height="1" fill="#FF5FB8"></rect><rect x="14" y="16" width="1" height="1" fill="#FFFFFF"></rect><rect x="15" y="16" width="3" height="1" fill="#FF5FB8"></rect><rect x="6" y="17" width="5" height="1" fill="#FF5FB8"></rect><rect x="11" y="17" width="2" height="1" fill="#6B3420"></rect><rect x="13" y="17" width="5" height="1" fill="#FF5FB8"></rect><rect x="7" y="18" width="3" height="1" fill="#FF5FB8"></rect><rect x="10" y="18" width="4" height="1" fill="#6B3420"></rect><rect x="14" y="18" width="3" height="1" fill="#FF5FB8"></rect><rect x="7" y="19" width="1" height="1" fill="#6B3420"></rect><rect x="8" y="19" width="1" height="1" fill="#FF5FB8"></rect><rect x="9" y="19" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="19" width="5" height="1" fill="#6B3420"></rect><rect x="15" y="19" width="1" height="1" fill="#FF5FB8"></rect><rect x="16" y="19" width="1" height="1" fill="#6B3420"></rect><rect x="7" y="20" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="20" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="20" width="4" height="1" fill="#141026"></rect><rect x="14" y="20" width="3" height="1" fill="#6B3420"></rect><rect x="7" y="21" width="5" height="1" fill="#E8283C"></rect><rect x="12" y="21" width="2" height="1" fill="#FF8FD0"></rect><rect x="14" y="21" width="3" height="1" fill="#E8283C"></rect><rect x="2" y="22" width="1" height="1" fill="#FFE66D"></rect><rect x="7" y="22" width="1" height="1" fill="#E8283C"></rect><rect x="8" y="22" width="3" height="1" fill="#FFFFFF"></rect><rect x="11" y="22" width="1" height="1" fill="#E8283C"></rect><rect x="12" y="22" width="1" height="1" fill="#FF8FD0"></rect><rect x="13" y="22" width="1" height="1" fill="#FF5FB8"></rect><rect x="14" y="22" width="3" height="1" fill="#E8283C"></rect><rect x="7" y="23" width="3" height="1" fill="#E8283C"></rect><rect x="10" y="23" width="3" height="1" fill="#FFFFFF"></rect><rect x="13" y="23" width="4" height="1" fill="#E8283C"></rect><rect x="7" y="24" width="6" height="1" fill="#E8283C"></rect><rect x="13" y="24" width="3" height="1" fill="#FFFFFF"></rect><rect x="16" y="24" width="1" height="1" fill="#E8283C"></rect><rect x="21" y="24" width="1" height="1" fill="#FF8FD0"></rect><rect x="7" y="25" width="10" height="1" fill="#E8283C"></rect><rect x="7" y="26" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="26" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="26" width="7" height="1" fill="#6B3420"></rect><rect x="7" y="27" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="27" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="27" width="7" height="1" fill="#6B3420"></rect><rect x="8" y="28" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="28" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="28" width="6" height="1" fill="#6B3420"></rect><rect x="8" y="29" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="29" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="29" width="6" height="1" fill="#6B3420"></rect><rect x="7" y="30" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="30" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="30" width="7" height="1" fill="#6B3420"></rect><rect x="4" y="31" width="1" height="1" fill="#FF5FB8"></rect><rect x="7" y="31" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="31" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="31" width="7" height="1" fill="#6B3420"></rect><rect x="20" y="31" width="1" height="1" fill="#FFE66D"></rect><rect x="7" y="32" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="32" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="32" width="7" height="1" fill="#6B3420"></rect><rect x="8" y="33" width="8" height="1" fill="#6B3420"></rect></svg>
 </div>
 
 <div class="px" style="display: flex; background: #4A2F9C">
-<div style="width: 240px; flex-shrink: 0; background: #FFE66D; color: #2B2973; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 10px"><div class="pf" style="font-size: 30px">1 л+</div><div style="font-size: 18px">включительно</div></div>
-<div style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 24px; line-height: 1.4"><div style="color: #FFE66D; font-size: 20px; letter-spacing: 0.1em">БОЛЬШОЙ ОБЪЁМ</div><div>Coca-Cola Zero · Pepsi Zero · Dr Pepper Zero</div><div class="pf" style="align-self: flex-start; background: #FFE66D; color: #2B2973; padding: 8px 12px; font-size: 14px">ТОЛЬКО ZERO</div></div>
+<div style="width: 240px; flex-shrink: 0; background: #FFE66D; color: #2B2973; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 10px"><div class="pf fs30" style="font-size: 20px">1 л+</div><div class="fs18" style="font-size: 14px">включительно</div></div>
+<div class="fs24" style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4"><div class="fs20" style="color: #FFE66D; font-size: 14px; letter-spacing: 0.1em">БОЛЬШОЙ ОБЪЁМ</div><div>Coca-Cola Zero · Pepsi Zero · Dr Pepper Zero</div><div class="pf fs14" style="align-self: flex-start; background: #FFE66D; color: #2B2973; padding: 8px 12px; font-size: 12px">ТОЛЬКО ZERO</div></div>
 </div>
 <div class="px" style="display: flex; background: #4A2F9C">
-<div style="width: 240px; flex-shrink: 0; background: #8FF1FF; color: #12304A; display: flex; align-items: center; justify-content: center; padding: 20px 10px"><div class="pf" style="font-size: 24px">0,5–1 л</div></div>
-<div style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 24px; line-height: 1.4"><div style="color: #8FF1FF; font-size: 20px; letter-spacing: 0.1em">СРЕДНИЙ ОБЪЁМ</div><div>Кола из брендов выше + любые лимонадики от PepsiCo и The Coca-Cola Company</div></div>
+<div style="width: 240px; flex-shrink: 0; background: #8FF1FF; color: #12304A; display: flex; align-items: center; justify-content: center; padding: 20px 10px"><div class="pf fs24" style="font-size: 16px">0,5–1 л</div></div>
+<div class="fs24" style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4"><div class="fs20" style="color: #8FF1FF; font-size: 14px; letter-spacing: 0.1em">СРЕДНИЙ ОБЪЁМ</div><div>Кола из брендов выше + любые лимонадики от PepsiCo и The Coca-Cola Company</div></div>
 </div>
 <div class="px" style="display: flex; background: #4A2F9C">
-<div style="width: 240px; flex-shrink: 0; background: #FF8FD0; color: #3A0F2A; display: flex; align-items: center; justify-content: center; padding: 20px 10px"><div class="pf" style="font-size: 24px">до 0,5 л</div></div>
-<div style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 24px; line-height: 1.4"><div style="color: #FF8FD0; font-size: 20px; letter-spacing: 0.1em">МАЛЕНЬКИЙ ОБЪЁМ · ЛЮБАЯ КОЛА</div><div><span style="color: rgb(255, 230, 109); font-weight: 700">Топ:</span> классика, ваниль, вишня<br><span style="color: rgb(255, 230, 109); font-weight: 700">Остальные вкусы</span> — лайк<br><span style="color: rgb(255, 154, 166); font-weight: 700">−1 HP:</span> лимон и версия без сахара и без кофеина (чёрная) — не нравятся</div></div>
+<div style="width: 240px; flex-shrink: 0; background: #FF8FD0; color: #3A0F2A; display: flex; align-items: center; justify-content: center; padding: 20px 10px"><div class="pf fs24" style="font-size: 16px">до 0,5 л</div></div>
+<div class="fs24" style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4"><div class="fs20" style="color: #FF8FD0; font-size: 14px; letter-spacing: 0.1em">МАЛЕНЬКИЙ ОБЪЁМ · ЛЮБАЯ КОЛА</div><div><span style="color: rgb(255, 230, 109); font-weight: 700">Топ:</span> классика, ваниль, вишня<br><span style="color: rgb(255, 230, 109); font-weight: 700">Остальные вкусы</span> — лайк<br><span style="color: rgb(255, 154, 166); font-weight: 700">−1 HP:</span> лимон и версия без сахара и без кофеина (чёрная) — не нравятся</div></div>
 </div>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
-<div class="px" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 32px; display: flex; flex-direction: column; gap: 10px; font-size: 22px; line-height: 1.4">
-<div style="font-size: 20px; color: #FFC27A; letter-spacing: 0.1em">ДЕКОР</div>
-<div style="font-size: 34px; font-weight: 700">Monster</div>
+<div class="px fs22" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 32px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4">
+<div class="fs20" style="font-size: 14px; color: #FFC27A; letter-spacing: 0.1em">ДЕКОР</div>
+<div class="fs34" style="font-size: 22px; font-weight: 700">Monster</div>
 <div><span style="color: #FFE66D">Фаворит:</span> белый</div>
 <div><span style="color: rgb(255, 230, 109)">Ок:</span> золотой, синий с жёлтой буквой (какой-то гоночный)</div>
 <div style="color: #FF9AA6">Не надо: клубничные и ягодные</div>
 </div>
-<div class="px" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 32px; display: flex; flex-direction: column; gap: 10px; font-size: 22px; line-height: 1.4">
-<div style="font-size: 20px; color: #FFC27A; letter-spacing: 0.1em">ДЕКОР</div>
-<div style="font-size: 34px; font-weight: 700">Red Bull</div>
+<div class="px fs22" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 32px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4">
+<div class="fs20" style="font-size: 14px; color: #FFC27A; letter-spacing: 0.1em">ДЕКОР</div>
+<div class="fs34" style="font-size: 22px; font-weight: 700">Red Bull</div>
 <div><span style="color: #FFE66D">Фаворит:</span> тропический жёлтый</div>
 <div><span style="color: #FFE66D">Ок:</span> без сахара, классический, ледяные мармеладки, ирга</div>
 <div style="color: #FF9AA6">Остальное — норм</div>
 </div>
 </div>
 
-<div class="px" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 34px 38px; display: flex; flex-direction: column; gap: 12px; font-size: 22px; line-height: 1.45">
-<div style="font-size: 30px; font-weight: 700; color: #FFC27A">Лимонады: смотрим на производителя</div>
+<div class="px fs22" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 34px 38px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; line-height: 1.45">
+<div class="fs30" style="font-size: 20px; font-weight: 700; color: #FFC27A">Лимонады: смотрим на производителя</div>
 <div><span style="color: rgb(255, 154, 166)">Мимо:</span> Иран, Ирак, Грузия, Армения и похожее. Китай — минус вайб.</div>
 <div><span style="color: rgb(255, 230, 109)">База:</span> что-то из Европы.</div>
 <div><span style="color: #FFE66D">Германия:</span> вы искали золото, а нашли алмаз.</div>
 </div>
 
 <div id="sec-timer" class="px" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 48px 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
-<div class="pf" style="font-size: 44px; color: #FF8FD0; text-shadow: 4px 4px 0 #141026">CONTINUE?</div>
+<div class="pf fs44" style="font-size: 28px; color: #FF8FD0; text-shadow: 4px 4px 0 #141026">CONTINUE?</div>
 <div id="cdRun" style="display: contents">
-<div class="pf" style="font-size: 16px; color: #8FF1FF">ДО LEVEL UP · 27.12.2026</div>
+<div class="pf fs16" style="font-size: 13px; color: #8FF1FF">ДО LEVEL UP · 27.12.2026</div>
 <div style="display: flex; gap: 16px; justify-content: center">
-<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div class="pf" style="font-size: 56px; color: #FFE66D"><span id="cd_d">--</span></div><div class="pf" style="font-size: 12px; color: #FFC2E6">ДН</div></div>
-<div class="pf" style="font-size: 56px; color: #FF8FD0">:</div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div class="pf" style="font-size: 56px; color: #FFE66D"><span id="cd_h">--</span></div><div class="pf" style="font-size: 12px; color: #FFC2E6">ЧАС</div></div>
-<div class="pf" style="font-size: 56px; color: #FF8FD0">:</div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div class="pf" style="font-size: 56px; color: #FFE66D"><span id="cd_m">--</span></div><div class="pf" style="font-size: 12px; color: #FFC2E6">МИН</div></div>
-<div class="pf" style="font-size: 56px; color: #FF8FD0">:</div>
-<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div class="pf" style="font-size: 56px; color: #FFE66D"><span id="cd_sec">--</span></div><div class="pf" style="font-size: 12px; color: #FFC2E6">СЕК</div></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div class="pf fs56" style="font-size: 36px; color: #FFE66D"><span id="cd_d">--</span></div><div class="pf fs12" style="font-size: 12px; color: #FFC2E6">ДН</div></div>
+<div class="pf fs56" style="font-size: 36px; color: #FF8FD0">:</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div class="pf fs56" style="font-size: 36px; color: #FFE66D"><span id="cd_h">--</span></div><div class="pf fs12" style="font-size: 12px; color: #FFC2E6">ЧАС</div></div>
+<div class="pf fs56" style="font-size: 36px; color: #FF8FD0">:</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div class="pf fs56" style="font-size: 36px; color: #FFE66D"><span id="cd_m">--</span></div><div class="pf fs12" style="font-size: 12px; color: #FFC2E6">МИН</div></div>
+<div class="pf fs56" style="font-size: 36px; color: #FF8FD0">:</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><div class="pf fs56" style="font-size: 36px; color: #FFE66D"><span id="cd_sec">--</span></div><div class="pf fs12" style="font-size: 12px; color: #FFC2E6">СЕК</div></div>
 </div>
 </div>
 <div id="cdDone" style="display: none">
-<div class="pf" style="font-size: 44px; color: #FFE66D">LEVEL 25 UNLOCKED</div>
+<div class="pf fs44" style="font-size: 28px; color: #FFE66D">LEVEL 25 UNLOCKED</div>
 </div>
 </div>
 
 <div id="sec-npc" style="display: flex; flex-direction: column; gap: 14px">
-<div style="font-size: 22px; line-height: 1.4; text-align: center">Вопросы по подаркам, брони и колам — к моим представителям:</div>
+<div class="fs22" style="font-size: 15px; line-height: 1.4; text-align: center">Вопросы по подаркам, брони и колам — к моим представителям:</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
 <div class="px" style="background: #4A2F9C; padding: 26px 28px; display: flex; gap: 22px; align-items: center">
 <svg class="gl" width="84" height="102" viewBox="0 0 14 17" shape-rendering="crispEdges" role="img" aria-label="Пиксельный робот-помощник"><rect x="6" y="0" width="2" height="1" fill="#FFE66D"></rect><rect x="7" y="1" width="1" height="1" fill="#141026"></rect><rect x="7" y="2" width="1" height="1" fill="#141026"></rect><rect x="2" y="3" width="10" height="1" fill="#D9D3F2"></rect><rect x="2" y="4" width="1" height="1" fill="#D9D3F2"></rect><rect x="3" y="4" width="2" height="1" fill="#8FF1FF"></rect><rect x="5" y="4" width="4" height="1" fill="#D9D3F2"></rect><rect x="9" y="4" width="2" height="1" fill="#8FF1FF"></rect><rect x="11" y="4" width="1" height="1" fill="#D9D3F2"></rect><rect x="2" y="5" width="1" height="1" fill="#D9D3F2"></rect><rect x="3" y="5" width="2" height="1" fill="#8FF1FF"></rect><rect x="5" y="5" width="4" height="1" fill="#D9D3F2"></rect><rect x="9" y="5" width="2" height="1" fill="#8FF1FF"></rect><rect x="11" y="5" width="1" height="1" fill="#D9D3F2"></rect><rect x="2" y="6" width="10" height="1" fill="#D9D3F2"></rect><rect x="2" y="7" width="3" height="1" fill="#D9D3F2"></rect><rect x="5" y="7" width="4" height="1" fill="#141026"></rect><rect x="9" y="7" width="3" height="1" fill="#D9D3F2"></rect><rect x="2" y="8" width="10" height="1" fill="#D9D3F2"></rect><rect x="4" y="9" width="6" height="1" fill="#D9D3F2"></rect><rect x="1" y="10" width="12" height="1" fill="#D9D3F2"></rect><rect x="0" y="11" width="4" height="1" fill="#D9D3F2"></rect><rect x="4" y="11" width="2" height="1" fill="#FF8FD0"></rect><rect x="6" y="11" width="1" height="1" fill="#D9D3F2"></rect><rect x="7" y="11" width="2" height="1" fill="#FF8FD0"></rect><rect x="9" y="11" width="5" height="1" fill="#D9D3F2"></rect><rect x="0" y="12" width="4" height="1" fill="#D9D3F2"></rect><rect x="4" y="12" width="5" height="1" fill="#FF8FD0"></rect><rect x="9" y="12" width="5" height="1" fill="#D9D3F2"></rect><rect x="1" y="13" width="4" height="1" fill="#D9D3F2"></rect><rect x="5" y="13" width="3" height="1" fill="#FF8FD0"></rect><rect x="8" y="13" width="5" height="1" fill="#D9D3F2"></rect><rect x="1" y="14" width="5" height="1" fill="#D9D3F2"></rect><rect x="6" y="14" width="1" height="1" fill="#FF8FD0"></rect><rect x="7" y="14" width="6" height="1" fill="#D9D3F2"></rect><rect x="2" y="15" width="2" height="1" fill="#D9D3F2"></rect><rect x="10" y="15" width="2" height="1" fill="#D9D3F2"></rect><rect x="2" y="16" width="2" height="1" fill="#141026"></rect><rect x="10" y="16" width="2" height="1" fill="#141026"></rect></svg>
 <div style="display: flex; flex-direction: column; gap: 8px">
-<div class="pf" style="font-size: 14px; color: #8FF1FF">NPC · РАБОЧИЙ</div>
-<div style="font-size: 24px; font-weight: 700; color: #FFE66D">Тимофей</div>
-<div style="font-size: 20px">[@ник / телефон]</div>
+<div class="pf fs14" style="font-size: 12px; color: #8FF1FF">NPC · РАБОЧИЙ</div>
+<div class="fs24" style="font-size: 16px; font-weight: 700; color: #FFE66D">Тимофей</div>
+<div class="fs20" style="font-size: 14px">[@ник / телефон]</div>
 </div>
 </div>
 <div class="px" style="background: #4A2F9C; padding: 26px 28px; display: flex; gap: 22px; align-items: center">
 <svg class="gl" width="84" height="98" viewBox="0 0 12 14" shape-rendering="crispEdges" role="img" aria-label="Пиксельный мармеладный мишка"><rect x="1" y="0" width="2" height="1" fill="#FF5FB8"></rect><rect x="9" y="0" width="2" height="1" fill="#FF5FB8"></rect><rect x="0" y="1" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="1" width="2" height="1" fill="#FF8FD0"></rect><rect x="3" y="1" width="1" height="1" fill="#FF5FB8"></rect><rect x="8" y="1" width="1" height="1" fill="#FF5FB8"></rect><rect x="9" y="1" width="2" height="1" fill="#FF8FD0"></rect><rect x="11" y="1" width="1" height="1" fill="#FF5FB8"></rect><rect x="0" y="2" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="2" width="3" height="1" fill="#FF8FD0"></rect><rect x="4" y="2" width="4" height="1" fill="#FF5FB8"></rect><rect x="8" y="2" width="3" height="1" fill="#FF8FD0"></rect><rect x="11" y="2" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="3" width="1" height="1" fill="#FF5FB8"></rect><rect x="2" y="3" width="8" height="1" fill="#FF8FD0"></rect><rect x="10" y="3" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="4" width="1" height="1" fill="#FF5FB8"></rect><rect x="2" y="4" width="1" height="1" fill="#FF8FD0"></rect><rect x="3" y="4" width="1" height="1" fill="#FFFFFF"></rect><rect x="4" y="4" width="1" height="1" fill="#141026"></rect><rect x="5" y="4" width="2" height="1" fill="#FF8FD0"></rect><rect x="7" y="4" width="1" height="1" fill="#FFFFFF"></rect><rect x="8" y="4" width="1" height="1" fill="#141026"></rect><rect x="9" y="4" width="1" height="1" fill="#FF8FD0"></rect><rect x="10" y="4" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="5" width="1" height="1" fill="#FF5FB8"></rect><rect x="2" y="5" width="8" height="1" fill="#FF8FD0"></rect><rect x="10" y="5" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="6" width="1" height="1" fill="#FF5FB8"></rect><rect x="2" y="6" width="3" height="1" fill="#FF8FD0"></rect><rect x="5" y="6" width="2" height="1" fill="#141026"></rect><rect x="7" y="6" width="3" height="1" fill="#FF8FD0"></rect><rect x="10" y="6" width="1" height="1" fill="#FF5FB8"></rect><rect x="2" y="7" width="1" height="1" fill="#FF5FB8"></rect><rect x="3" y="7" width="6" height="1" fill="#FF8FD0"></rect><rect x="9" y="7" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="8" width="2" height="1" fill="#FF5FB8"></rect><rect x="3" y="8" width="2" height="1" fill="#FF8FD0"></rect><rect x="5" y="8" width="1" height="1" fill="#FFFFFF"></rect><rect x="6" y="8" width="4" height="1" fill="#FF8FD0"></rect><rect x="10" y="8" width="2" height="1" fill="#FF5FB8"></rect><rect x="0" y="9" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="9" width="10" height="1" fill="#FF8FD0"></rect><rect x="11" y="9" width="1" height="1" fill="#FF5FB8"></rect><rect x="0" y="10" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="10" width="10" height="1" fill="#FF8FD0"></rect><rect x="11" y="10" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="11" width="1" height="1" fill="#FF5FB8"></rect><rect x="2" y="11" width="8" height="1" fill="#FF8FD0"></rect><rect x="10" y="11" width="1" height="1" fill="#FF5FB8"></rect><rect x="1" y="12" width="1" height="1" fill="#FF5FB8"></rect><rect x="2" y="12" width="2" height="1" fill="#FF8FD0"></rect><rect x="4" y="12" width="1" height="1" fill="#FF5FB8"></rect><rect x="7" y="12" width="1" height="1" fill="#FF5FB8"></rect><rect x="8" y="12" width="2" height="1" fill="#FF8FD0"></rect><rect x="10" y="12" width="1" height="1" fill="#FF5FB8"></rect><rect x="2" y="13" width="2" height="1" fill="#FF5FB8"></rect><rect x="8" y="13" width="2" height="1" fill="#FF5FB8"></rect></svg>
 <div style="display: flex; flex-direction: column; gap: 8px">
-<div class="pf" style="font-size: 14px; color: #8FF1FF">NPC · ЛИЧНЫЙ</div>
-<div style="font-size: 24px; font-weight: 700; color: #FFE66D">Саша</div>
-<div style="font-size: 20px">[@ник / телефон]</div>
+<div class="pf fs14" style="font-size: 12px; color: #8FF1FF">NPC · ЛИЧНЫЙ</div>
+<div class="fs24" style="font-size: 16px; font-weight: 700; color: #FFE66D">Саша</div>
+<div class="fs20" style="font-size: 14px">[@ник / телефон]</div>
 </div>
 </div>
 </div>
 </div>
 
-<div class="pf" style="text-align: center; font-size: 22px; color: #FFE66D">THANKS FOR PLAYING ♥</div>
+<div class="pf fs22" style="text-align: center; font-size: 15px; color: #FFE66D">THANKS FOR PLAYING ♥</div>
 </div>
 <aside id="hud" aria-label="Панель вишлиста">
 
@@ -354,9 +435,9 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 
 <div id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
 <form id="dlg" class="px" autocomplete="off">
-<div id="dlgTitle" class="pf" style="font-size: 22px; color: #FFE66D; line-height: 1.4">ЗАБРОНИРОВАТЬ</div>
-<div id="dlgGift" style="font-size: 22px; font-weight: 700; line-height: 1.35"></div>
-<div id="dlgHint" style="font-size: 18px; color: #FFC2E6; line-height: 1.4"></div>
+<div id="dlgTitle" class="pf fs22" style="font-size: 15px; color: #FFE66D; line-height: 1.4">ЗАБРОНИРОВАТЬ</div>
+<div class="fs22" id="dlgGift" style="font-size: 15px; font-weight: 700; line-height: 1.35"></div>
+<div class="fs18" id="dlgHint" style="font-size: 14px; color: #FFC2E6; line-height: 1.4"></div>
 <label class="lbl">ТВОЁ ИМЯ<input id="fName" class="fld" maxlength="40" required></label>
 <label class="lbl" id="qtyWrap">СКОЛЬКО ШТУК<select id="fQty" class="fld"></select></label>
 <label class="lbl">ПИН · 4 ЦИФРЫ<input id="fPin" class="fld" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
