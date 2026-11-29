@@ -90,6 +90,30 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
   .gbtn{font-size:11px !important;padding:11px 14px !important}
   .gbtn.ghost{padding:8px 12px !important}
 
+  /* ===== МАСШТАБ «плотнее» ===== */
+  .fs84{font-size:48px !important} .fs56{font-size:32px !important}
+  .fs50{font-size:29px !important} .fs44{font-size:25px !important}
+  .fs34{font-size:20px !important} .fs30{font-size:18px !important}
+  .fs24{font-size:14px !important} .fs22{font-size:13px !important}
+  .fs20{font-size:12px !important} .fs18{font-size:12px !important}
+  .fs16{font-size:11px !important} .fs14{font-size:11px !important}
+  .fs12{font-size:11px !important}
+  #page{gap:18px !important}
+  #sec-quest{padding:18px 22px !important}
+  #sec-timer{padding:18px 22px !important}
+  #gifts{gap:8px !important}
+  #gifts > div{padding:12px 14px !important}
+  #gifts > div > span{font-size:15px !important}
+  #gifts > div > div:nth-child(2) > div:first-child{font-size:15px !important}
+  #gifts > div > div:nth-child(2) > div:nth-child(2){font-size:12px !important}
+  #gifts > div > div:nth-child(2) > div:last-child{font-size:10px !important}
+  .gbtn{font-size:10px !important;padding:9px 12px !important}
+  #page svg[width="108"]{width:92px !important;height:auto !important}
+  #page svg[width="150"]{width:128px !important;height:auto !important}
+  #page svg[width="84"]{width:72px !important;height:auto !important}
+  #page svg[width="50"]{width:42px !important;height:auto !important}
+  #page{padding-bottom:102px !important}
+
   /* обменник: три объёма в ряд, подпись сверху */
   #sec-cola{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important}
   #sec-cola > :first-child{grid-column:1 / -1}
@@ -105,32 +129,49 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
   .fld{font-size:16px !important;padding:10px 12px !important}
 }
 
-/* от 1180 рядом встаёт панель: body становится сеткой из двух колонок,
-   поэтому ничего не надо позиционировать вручную и ничего не перекрывается */
+/* ===== РАСКЛАДКА ОТ 1180 =====
+   Страница сама не прокручивается: прокручивается только колонка,
+   и её область заканчивается над полосой с колой. Благодаря этому
+   зазор до полосы держится постоянно, а не только в конце страницы. */
 @media (min-width:1180px){
+  html{height:100%}
   body{
     display:grid !important;
     grid-template-columns:216px minmax(0,1fr);
+    /* строку задаём явно: с автоматической высотой height:100% у детей
+       упирается в высоту содержимого и колонка выходит короче окна */
+    grid-template-rows:minmax(0,1fr);
     gap:24px;
-    align-items:start;
+    align-items:stretch;
     max-width:1640px;
     margin:0 auto !important;
+    /* высота окна минус полоса (78) и минус зазор до неё (24) */
+    height:calc(100vh - 102px);
     padding:22px 22px 0 !important;
+    box-sizing:border-box;
+    overflow:hidden;
   }
-  /* в разметке #page идёт раньше панели, поэтому колонки задаём явно */
-  #page{grid-column:2;grid-row:1;max-width:none !important;margin:0 !important;padding:8px 0 30px !important}
+  /* плашка демо-режима не должна участвовать в сетке: иначе она создаёт
+     вторую строку и колонка не дотягивается до низа */
+  #demo{position:fixed;top:0;left:0;right:0;z-index:60}
   #hud{
     grid-column:1;grid-row:1;
+    position:static !important;left:auto !important;width:auto !important;
+    min-height:0;max-height:none !important;
     display:flex;flex-direction:column;gap:12px;
-    /* жёстко закреплена: при прокрутке страницы не двигается вообще.
-       Колонка сетки шириной 216px остаётся и держит место. */
-    position:fixed;top:22px;width:216px;
-    left:max(22px, calc((100% - 1640px)/2 + 22px));
-    max-height:calc(100vh - 44px);
-    overflow-y:auto;scrollbar-width:none;
+    overflow:hidden !important;
     font-family:'IBM Plex Mono',monospace;color:#FFF8E7;
   }
-  #hud::-webkit-scrollbar{display:none}
+  /* рамка меню дотягивается до низа панели, поэтому пустоты под ней нет,
+     а сами пункты остаются обычной высоты и стоят по центру */
+  #hudNav{flex:1 1 auto;justify-content:center}
+  #page{
+    grid-column:2;grid-row:1;
+    min-height:0 !important;max-width:none !important;
+    margin:0 !important;padding:8px 0 24px !important;
+    overflow-y:auto;overflow-x:hidden;
+    scroll-padding-top:8px;
+  }
 }
 
 /* ===== ПОЛОСА С КОЛОЙ НА ВСЮ ШИРИНУ (от 1180) =====
@@ -154,14 +195,10 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
     width:100% !important;margin:0 !important;height:78px !important;
     box-shadow:0 -8px 20px #14102666;
   }
-  /* нижний край страницы не должен уходить под полосу */
-  #page{padding-bottom:118px !important}
-  /* панель целая, просто не доходит до полосы */
-  #hud{
-    bottom:auto !important;
-    max-height:calc(100vh - 112px) !important;
-    overflow-y:auto !important;
-  }
+  /* ниже 1180 панели нет и прокручивается вся страница,
+     поэтому низ колонки отодвигаем от полосы отступом.
+     От 1180 колонка прокручивается сама и этот отступ перебивается. */
+  #page{padding-bottom:102px}
 }
 
 /* совсем широкий монитор: подарки в три колонки */
