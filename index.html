@@ -446,6 +446,22 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
   // ---------- список подарков ----------
   var box = document.getElementById('gifts');
   var gifts = [];
+  var lastLoad = 0;
+
+  // ---------- память этого браузера: своё имя и ПИНы своих броней ----------
+  // Нужна, чтобы гость не искал ПИН в переписке: на своём же устройстве
+  // он видит пометку "твоя бронь", а поля отмены заполняются сами.
+  var MEM = 'wishlist_me_v1';
+  function memRead() {
+    try { return JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) { return {}; }
+  }
+  function memWrite(m) { try { localStorage.setItem(MEM, JSON.stringify(m)); } catch (e) {} }
+  function myName() { return memRead().name || ''; }
+  function myPin(id) { return (memRead().pins || {})[id] || ''; }
+  function remember(id, name, pin) {
+    var m = memRead(); m.name = name; m.pins = m.pins || {}; m.pins[id] = pin; memWrite(m);
+  }
+  function forget(id) { var m = memRead(); if (m.pins) delete m.pins[id]; memWrite(m); }
   function el(tag, style, text) {
     var e = document.createElement(tag);
     if (style) e.setAttribute('style', style);
@@ -476,8 +492,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
         }
         mid.appendChild(d);
       }
+      var mine = !!myPin(g.id) && g.booked > 0;
       var tag = full ? '✓ ЗАБРОНИРОВАНО' : ('НУЖНО ×' + g.qty + (g.qty > 1 ? ' · СВОБОДНО ' + g.free : ''));
-      mid.appendChild(el('div', 'font-family: \'Press Start 2P\', monospace; font-size: 12px; line-height: 1.4; color: ' + (full ? '#FF8FD0' : '#8FF1FF'), tag));
+      if (mine) tag = '★ ТВОЯ БРОНЬ · ' + tag;
+      mid.appendChild(el('div', 'font-family: \'Press Start 2P\', monospace; font-size: 12px; line-height: 1.4; color: ' + (mine ? '#FFE66D' : (full ? '#FF8FD0' : '#8FF1FF')), tag));
       row.appendChild(mid);
       var btns = el('div', 'display: flex; flex-direction: column; gap: 10px; align-items: stretch; flex-shrink: 0');
       if (!full) {
@@ -495,6 +513,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
     });
   }
   function load() {
+    lastLoad = Date.now();
     return apiList().then(function (r) {
       if (r && r.ok) { gifts = r.gifts; render(); }
       else throw new Error();
@@ -517,7 +536,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
     document.getElementById('dlgGift').textContent = g.name;
     document.getElementById('dlgHint').textContent = m === 'book'
       ? 'Придумай ПИН из 4 цифр — он нужен, чтобы потом отменить бронь. Имя увидит только именинница.'
-      : 'Введи то же имя и ПИН, что и при брони. Забыл — напиши NPC-помощнику.';
+      : (myPin(g.id)
+        ? 'Имя и ПИН подставлены с этого устройства — просто нажми кнопку.'
+        : 'Введи то же имя и ПИН, что и при брони. Забыл — напиши NPC-помощнику.');
     var qw = document.getElementById('qtyWrap');
     fQty.textContent = '';
     if (m === 'book' && g.free > 1) {
@@ -525,7 +546,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
       qw.style.display = '';
     } else qw.style.display = 'none';
     okBtn.textContent = m === 'book' ? 'ЗАБРОНИРОВАТЬ' : 'ОТМЕНИТЬ БРОНЬ';
-    fPin.value = ''; msg.textContent = ''; okBtn.disabled = false;
+    if (!fName.value) fName.value = myName();
+    fPin.value = m === 'cancel' ? myPin(g.id) : '';
+    msg.textContent = ''; okBtn.disabled = false;
     ov.classList.add('on');
     setTimeout(function () { fName.focus(); }, 30);
   }
@@ -542,10 +565,12 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
     okBtn.disabled = true; msg.textContent = '';
     var body = { action: mode, id: cur.id, name: name, pin: pin, count: mode === 'book' ? (parseInt(fQty.value, 10) || 1) : 0 };
     var wasBook = mode === 'book';
+    var curId = cur.id;
     apiPost(body).then(function (r) {
       if (r && r.ok) {
+        if (wasBook) remember(curId, name, pin); else forget(curId);
         gifts = r.data.gifts; render(); closeDlg();
-        toast(wasBook ? 'Готово! Запомни ПИН: ' + pin : 'Бронь снята');
+        toast(wasBook ? 'Готово! ПИН ' + pin + ' сохранён в этом браузере' : 'Бронь снята');
       } else {
         msg.textContent = (r && r.error) || 'Что-то пошло не так';
         okBtn.disabled = false;
@@ -613,7 +638,18 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
     bn.id = 'demo'; document.body.insertBefore(bn, document.body.firstChild);
   }
   load();
-  setInterval(function () { if (!mode) load(); }, 60000);
+
+  // Опрашиваем сервер только когда вкладка на виду, и раз в три минуты вместо одной.
+  // Забытая открытая вкладка больше не расходует суточную квоту Apps Script,
+  // а при возврате на вкладку список обновляется сразу.
+  function maybeLoad() {
+    if (mode || document.hidden) return;
+    if (Date.now() - lastLoad < 20000) return;
+    load();
+  }
+  setInterval(maybeLoad, 180000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) maybeLoad(); });
+  window.addEventListener('focus', maybeLoad);
 })();
 
 </script>
