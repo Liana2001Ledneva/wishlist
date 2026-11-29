@@ -168,7 +168,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
   #page{
     grid-column:2;grid-row:1;
     min-height:0 !important;max-width:none !important;
-    margin:0 !important;padding:8px 0 24px !important;
+    margin:0 !important;padding:8px 0 10px !important;
     overflow-y:auto;overflow-x:hidden;
     scroll-padding-top:8px;
   }
@@ -918,9 +918,41 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
       c.className = i < taken ? 'on' : '';
     });
   }
+  // --- искры подгоняются под фактическую высоту содержимого ---
+  // Координаты у них зашиты под прежнюю раскладку высотой 5216 пикселей.
+  // На вебе страница стала втрое короче, и нижние искры тянули за собой
+  // пустой хвост прокрутки - после «THANKS FOR PLAYING» оставалось 660 px.
+  var BASE_H = 5216;
+  function fitSparkles() {
+    var page = document.getElementById('page');
+    if (!page) return;
+    var sparks = [].slice.call(page.querySelectorAll(':scope > .sp, :scope > .sm'));
+    if (!sparks.length) return;
+    if (window.innerWidth < 1100) {           // на телефоне раскладка прежняя
+      sparks.forEach(function (e) {
+        if (e.dataset.top0) e.style.top = e.dataset.top0 + 'px';
+      });
+      return;
+    }
+    var kids = [].slice.call(page.children).filter(function (e) {
+      return !e.classList.contains('sp') && !e.classList.contains('sm') &&
+             getComputedStyle(e).position !== 'fixed';
+    });
+    if (!kids.length) return;
+    var last = kids[kids.length - 1];
+    var h = last.offsetTop + last.offsetHeight;
+    if (h < 200) return;
+    sparks.forEach(function (e) {
+      if (!e.dataset.top0) e.dataset.top0 = String(parseInt(e.style.top, 10) || 0);
+      e.style.top = Math.round(+e.dataset.top0 / BASE_H * h) + 'px';
+    });
+  }
+
   syncCount();
+  fitSparkles();
+  window.addEventListener('resize', fitSparkles);
   if (box && window.MutationObserver) {
-    new MutationObserver(syncCount).observe(box, { childList: true, subtree: true });
+    new MutationObserver(function () { syncCount(); fitSparkles(); }).observe(box, { childList: true, subtree: true });
   }
 
   // --- подсветка текущего раздела ---
@@ -929,19 +961,45 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
   function mark(el) {
     links.forEach(function (a, i) { a.classList.toggle('on', targets[i] === el); });
   }
-  if (window.IntersectionObserver) {
-    var visible = [];
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        var i = visible.indexOf(e.target);
-        if (e.isIntersecting && i < 0) visible.push(e.target);
-        if (!e.isIntersecting && i >= 0) visible.splice(i, 1);
-      });
-      if (!visible.length) return;
-      visible.sort(function (a, b) { return a.getBoundingClientRect().top - b.getBoundingClientRect().top; });
-      mark(visible[0]);
-    }, { rootMargin: '-10% 0px -70% 0px' });
-    targets.forEach(function (t) { if (t) io.observe(t); });
+  // Что прокручивается: на вебе - сама колонка, на узких экранах - страница.
+  function scroller() {
+    var p = document.getElementById('page');
+    if (p && p.scrollHeight > p.clientHeight + 2) return p;
+    return document.scrollingElement || document.documentElement;
+  }
+  // Контакты лежат в самом низу и до зоны подсветки не доезжают: прокрутка
+  // кончается раньше. Поэтому у нижнего края подсвечиваем последний раздел.
+  function atBottom() {
+    var s = scroller();
+    return s.scrollTop + s.clientHeight >= s.scrollHeight - 8;
+  }
+  function markLast() { mark(targets[targets.length - 1]); }
+
+  // Текущий раздел считаем прямо по положению прокрутки: берём последний
+  // раздел, чей верх уже прошёл линию на четверти высоты экрана.
+  // IntersectionObserver здесь обновлялся ненадёжно и подсветка залипала.
+  function updateActive() {
+    if (atBottom()) { markLast(); return; }
+    // линия отсчитывается от верха того, что прокручивается, а не от окна:
+    // колонка начинается ниже края окна и короче его
+    var s = scroller();
+    var box = (s === document.scrollingElement || s === document.documentElement)
+      ? { top: 0, height: window.innerHeight }
+      : s.getBoundingClientRect();
+    var line = box.top + box.height * 0.3, best = null;
+    targets.forEach(function (t) {
+      if (t && t.getBoundingClientRect().top <= line) best = t;
+    });
+    mark(best || targets[0]);
+  }
+
+  // scroll не всплывает, поэтому слушаем на фазе перехвата - так ловится
+  // и прокрутка колонки, и прокрутка страницы
+  document.addEventListener('scroll', updateActive, true);
+  window.addEventListener('resize', updateActive);
+  updateActive();
+  if (box && window.MutationObserver) {
+    new MutationObserver(updateActive).observe(box, { childList: true, subtree: true });
   }
 })();
 </script>
