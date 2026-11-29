@@ -35,9 +35,91 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 #demo{position:relative;background:#FF8FD0;color:#3A0F2A;font:700 16px 'IBM Plex Mono',monospace;text-align:center;padding:8px;z-index:40}
 
 </style>
+<style>
+/* ===== ВЕБ-ВЕРСИЯ: боковая панель. Телефон и планшет не затрагиваются ===== */
+#hud{display:none}
+
+/* от 1100: колонка перестаёт липнуть к левому краю,
+   а звёздный фон растягивается на всё окно вместо прямоугольника */
+@media (min-width:1100px){
+  #page{margin-left:auto !important;margin-right:auto !important;background:none !important}
+  /* !important обязателен: у <body> есть инлайновый background, он перебивает таблицу стилей */
+  body{
+    background-color:#352777 !important;
+    background-image:
+      radial-gradient(#FF8FD0 2px, transparent 2.5px),
+      radial-gradient(#FFF0FA 1px, transparent 1.5px),
+      radial-gradient(circle at 15% 10%, #FF5FB844, transparent 35%),
+      radial-gradient(circle at 90% 55%, #FF5FB833, transparent 40%),
+      radial-gradient(circle at 10% 90%, #FF8FD033, transparent 35%) !important;
+    background-size:97px 97px,131px 131px,100% 100%,100% 100%,100% 100% !important;
+    background-position:0 0,43px 61px,0 0,0 0,0 0 !important;
+    background-attachment:fixed,fixed,fixed,fixed,fixed !important;
+  }
+}
+
+/* от 1500: появляется панель, панель и колонка встают группой по центру */
+@media (min-width:1500px){
+  #page{margin-left:calc(max(24px,(100% - 1428px)/2) + 348px) !important;margin-right:auto !important}
+  #hud{
+    display:flex;flex-direction:column;gap:18px;
+    position:fixed;z-index:30;
+    left:max(24px,calc((100% - 1428px)/2));
+    top:24px;bottom:24px;width:300px;
+    overflow-y:auto;scrollbar-width:none;
+    font-family:'IBM Plex Mono',monospace;color:#FFF8E7;
+  }
+  #hud::-webkit-scrollbar{display:none}
+}
+
+.hudbox{background:#1E1650;box-shadow:inset 0 0 0 3px #7C8CFF,inset 0 0 0 6px #FF8FD0;padding:18px 16px;flex-shrink:0}
+.hudttl{font-family:'Press Start 2P',monospace;font-size:10px;letter-spacing:.08em;color:#8FF1FF;margin-bottom:12px}
+
+/* шапка панели */
+#hudTop{display:flex;align-items:center;gap:12px}
+#hudTop .lv{font-family:'Press Start 2P',monospace;font-size:14px;color:#FFE66D;line-height:1.3}
+#hudTop .dt{font-size:13px;color:#FF8FD0;margin-top:4px}
+
+/* таймер */
+#hudCd{display:flex;gap:6px;justify-content:space-between}
+#hudCd div{flex:1;text-align:center}
+#hudCd b{display:block;font-family:'Press Start 2P',monospace;font-size:19px;color:#FFE66D;font-weight:400}
+#hudCd span{display:block;font-family:'Press Start 2P',monospace;font-size:8px;color:#FFC2E6;margin-top:6px}
+
+/* полоса разобранного */
+#hudBarWrap{height:18px;background:#352777;box-shadow:inset 0 0 0 3px #7C8CFF;padding:3px;display:flex;gap:2px}
+#hudBarWrap i{flex:1;background:#4A2F9C}
+#hudBarWrap i.on{background:#FFE66D;box-shadow:0 0 6px #FFE66D}
+#hudCount{font-family:'Press Start 2P',monospace;font-size:11px;color:#FFE66D;margin-top:10px;text-align:center}
+
+/* навигация */
+#hudNav{display:flex;flex-direction:column;gap:2px}
+#hudNav a{
+  display:block;padding:10px 12px;text-decoration:none;
+  font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.4;
+  color:#FFF8E7;background:transparent;border:0;cursor:pointer;text-align:left;
+}
+#hudNav a:hover{background:#352777;color:#FFE66D}
+#hudNav a.on{background:#FF8FD0;color:#2B2973}
+#hudNav a:focus-visible{outline:3px solid #8FF1FF;outline-offset:2px}
+
+/* npc */
+.hudnpc{display:flex;align-items:center;gap:10px;font-size:13px;line-height:1.35}
+.hudnpc + .hudnpc{margin-top:12px}
+.hudnpc b{display:block;color:#FFE66D;font-weight:700}
+.hudnpc em{display:block;font-style:normal;color:#FFC2E6;font-size:12px}
+.hudnpc .ic{width:34px;height:34px;flex-shrink:0;display:block}
+
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+}
+
+/* чтобы заголовок раздела не упирался в верх окна при переходе */
+#sec-quest,#gifts,#sec-cola,#sec-timer,#sec-npc{scroll-margin-top:28px}
+</style>
 </head>
 <body style="background: #352777">
-<div style="position: relative; width: 1080px; min-height: 100vh; box-sizing: border-box; padding: 72px 64px; background-color: #352777; background-image: radial-gradient(#FF8FD0 2px, transparent 2.5px), radial-gradient(#FFF0FA 1px, transparent 1.5px), radial-gradient(circle at 15% 10%, #FF5FB844, transparent 35%), radial-gradient(circle at 90% 55%, #FF5FB833, transparent 40%), radial-gradient(circle at 10% 90%, #FF8FD033, transparent 35%); background-size: 97px 97px, 131px 131px, 100% 100%, 100% 100%, 100% 100%; background-position: 0 0, 43px 61px, 0 0, 0 0, 0 0; color: #FFF8E7; font-family: 'IBM Plex Mono', monospace; display: flex; flex-direction: column; gap: 44px">
+<div id="page" style="position: relative; width: 1080px; min-height: 100vh; box-sizing: border-box; padding: 72px 64px; background-color: #352777; background-image: radial-gradient(#FF8FD0 2px, transparent 2.5px), radial-gradient(#FFF0FA 1px, transparent 1.5px), radial-gradient(circle at 15% 10%, #FF5FB844, transparent 35%), radial-gradient(circle at 90% 55%, #FF5FB833, transparent 40%), radial-gradient(circle at 10% 90%, #FF8FD033, transparent 35%); background-size: 97px 97px, 131px 131px, 100% 100%, 100% 100%, 100% 100%; background-position: 0 0, 43px 61px, 0 0, 0 0, 0 0; color: #FFF8E7; font-family: 'IBM Plex Mono', monospace; display: flex; flex-direction: column; gap: 44px">
 
 <span class="sp" style="top: 60px; left: 900px"></span>
 <span class="sp" style="top: 1346px; left: 15px"></span>
@@ -101,7 +183,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 
 <div class="dots"></div>
 
-<div class="px" style="background: #FFE66D; color: #2B2973; padding: 36px 40px; display: flex; flex-direction: column; gap: 14px">
+<div id="sec-quest" class="px" style="background: #FFE66D; color: #2B2973; padding: 36px 40px; display: flex; flex-direction: column; gap: 14px">
 <div style="font-size: 22px; font-weight: 700; letter-spacing: 0.1em">★ MAIN QUEST · ЦЕЛЬ</div>
 <div class="pf" style="font-size: 44px">Деньги</div>
 <div style="font-size: 24px; line-height: 1.4">Я в целом достаточно себя радую и еще порадую в ближайшее время: купила/куплю 3d принтер. Поэтому теперь главная миссия - возместить кредитной карты и жить спокойно. Пожалуйста. Подарок отличный, я буду сильно рада !</div>
@@ -137,7 +219,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 </div>
 </div></div>
 
-<div style="display: flex; flex-direction: column; gap: 22px">
+<div id="sec-cola" style="display: flex; flex-direction: column; gap: 22px">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <div style="font-size: 24px; color: #8FF1FF; letter-spacing: 0.1em">ОБМЕННИК</div>
@@ -185,7 +267,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 <div><span style="color: #FFE66D">Германия:</span> вы искали золото, а нашли алмаз.</div>
 </div>
 
-<div class="px" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 48px 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
+<div id="sec-timer" class="px" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 48px 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
 <div class="pf" style="font-size: 44px; color: #FF8FD0; text-shadow: 4px 4px 0 #141026">CONTINUE?</div>
 <div id="cdRun" style="display: contents">
 <div class="pf" style="font-size: 16px; color: #8FF1FF">ДО LEVEL UP · 27.12.2026</div>
@@ -204,7 +286,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 </div>
 </div>
 
-<div style="display: flex; flex-direction: column; gap: 14px">
+<div id="sec-npc" style="display: flex; flex-direction: column; gap: 14px">
 <div style="font-size: 22px; line-height: 1.4; text-align: center">Вопросы по подаркам, брони и колам — к моим представителям:</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
 <div class="px" style="background: #4A2F9C; padding: 26px 28px; display: flex; gap: 22px; align-items: center">
@@ -228,6 +310,48 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 
 <div class="pf" style="text-align: center; font-size: 22px; color: #FFE66D">THANKS FOR PLAYING ♥</div>
 </div>
+<aside id="hud" aria-label="Панель вишлиста">
+
+<div class="hudbox" id="hudTop">
+<span class="ic" data-clone="bottle" style="width:32px;height:64px"></span>
+<div>
+<div class="lv">LEVEL 25</div>
+<div class="dt">27.12.2026</div>
+</div>
+</div>
+
+<div class="hudbox">
+<div class="hudttl">ДО LEVEL UP</div>
+<div id="hudCd">
+<div><b id="h_d">--</b><span>ДН</span></div>
+<div><b id="h_h">--</b><span>ЧАС</span></div>
+<div><b id="h_m">--</b><span>МИН</span></div>
+<div><b id="h_s">--</b><span>СЕК</span></div>
+</div>
+</div>
+
+<div class="hudbox">
+<div class="hudttl">РАЗОБРАНО</div>
+<div id="hudBarWrap" role="img" aria-labelledby="hudCount"></div>
+<div id="hudCount">— / —</div>
+</div>
+
+<nav class="hudbox" id="hudNav" aria-label="Разделы страницы">
+<a href="#sec-quest">&#9656; ЦЕЛЬ</a>
+<a href="#gifts">&#9656; ПОДАРКИ</a>
+<a href="#sec-cola">&#9656; ЦВЕТЫ &#8594; КОЛА</a>
+<a href="#sec-timer">&#9656; ТАЙМЕР</a>
+<a href="#sec-npc">&#9656; КОНТАКТЫ</a>
+</nav>
+
+<div class="hudbox">
+<div class="hudttl">NPC &#183; ПОМОЩНИКИ</div>
+<div class="hudnpc"><span class="ic" data-clone="npc1"></span><span><b>Тимофей</b><em>рабочий</em></span></div>
+<div class="hudnpc"><span class="ic" data-clone="npc2"></span><span><b>Саша</b><em>личный</em></span></div>
+</div>
+
+</aside>
+
 <div id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
 <form id="dlg" class="px" autocomplete="off">
 <div id="dlgTitle" class="pf" style="font-size: 22px; color: #FFE66D; line-height: 1.4">ЗАБРОНИРОВАТЬ</div>
@@ -492,6 +616,94 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
   setInterval(function () { if (!mode) load(); }, 60000);
 })();
 
+</script>
+<script>
+/* ===== ВЕБ-ВЕРСИЯ: поведение боковой панели =====
+   Панель ничего не запрашивает у сервера: таймер и счётчик она читает
+   из уже отрисованной страницы, поэтому нагрузка на Apps Script не растёт. */
+(function () {
+  'use strict';
+  var hud = document.getElementById('hud');
+  if (!hud) return;
+
+  // --- пиксельные иконки берём с самой страницы, чтобы не плодить копии ---
+  var src = {
+    bottle: document.querySelector('#page svg[viewBox="0 0 10 22"]'),
+    npc1: document.querySelector('#page svg[aria-label="Пиксельный робот-помощник"]'),
+    npc2: document.querySelector('#page svg[aria-label="Пиксельный мармеладный мишка"]')
+  };
+  [].forEach.call(hud.querySelectorAll('[data-clone]'), function (slot) {
+    var s = src[slot.dataset.clone];
+    if (!s) return;
+    var c = s.cloneNode(true);
+    c.removeAttribute('class');
+    c.removeAttribute('role');
+    c.removeAttribute('aria-label');
+    c.setAttribute('aria-hidden', 'true');
+    c.setAttribute('width', '100%');
+    c.setAttribute('height', '100%');
+    c.style.cssText = 'display:block;width:100%;height:100%';
+    slot.appendChild(c);
+  });
+
+  // --- таймер: зеркалим значения основного ---
+  var pairs = [['h_d', 'cd_d'], ['h_h', 'cd_h'], ['h_m', 'cd_m'], ['h_s', 'cd_sec']];
+  function syncCd() {
+    pairs.forEach(function (p) {
+      var to = document.getElementById(p[0]), from = document.getElementById(p[1]);
+      if (to && from && to.textContent !== from.textContent) to.textContent = from.textContent;
+    });
+  }
+  syncCd();
+  setInterval(syncCd, 1000);
+
+  // --- сколько подарков разобрано ---
+  var wrap = document.getElementById('hudBarWrap'), label = document.getElementById('hudCount');
+  var box = document.getElementById('gifts');
+  function syncCount() {
+    var rows = box ? box.querySelectorAll(':scope > div') : [];
+    var total = 0, taken = 0;
+    [].forEach.call(rows, function (r) {
+      if (!r.querySelector('button') && r.textContent.indexOf('ЗАБРОНИРОВАНО') < 0) return;
+      total++;
+      if (r.textContent.indexOf('✓ ЗАБРОНИРОВАНО') >= 0) taken++;
+    });
+    if (!total) { label.textContent = '— / —'; wrap.textContent = ''; return; }
+    label.textContent = taken + ' / ' + total;
+    if (wrap.children.length !== total) {
+      wrap.textContent = '';
+      for (var i = 0; i < total; i++) wrap.appendChild(document.createElement('i'));
+    }
+    [].forEach.call(wrap.children, function (c, i) {
+      c.className = i < taken ? 'on' : '';
+    });
+  }
+  syncCount();
+  if (box && window.MutationObserver) {
+    new MutationObserver(syncCount).observe(box, { childList: true, subtree: true });
+  }
+
+  // --- подсветка текущего раздела ---
+  var links = [].slice.call(hud.querySelectorAll('#hudNav a'));
+  var targets = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function mark(el) {
+    links.forEach(function (a, i) { a.classList.toggle('on', targets[i] === el); });
+  }
+  if (window.IntersectionObserver) {
+    var visible = [];
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var i = visible.indexOf(e.target);
+        if (e.isIntersecting && i < 0) visible.push(e.target);
+        if (!e.isIntersecting && i >= 0) visible.splice(i, 1);
+      });
+      if (!visible.length) return;
+      visible.sort(function (a, b) { return a.getBoundingClientRect().top - b.getBoundingClientRect().top; });
+      mark(visible[0]);
+    }, { rootMargin: '-10% 0px -70% 0px' });
+    targets.forEach(function (t) { if (t) io.observe(t); });
+  }
+})();
 </script>
 </body>
 </html>
