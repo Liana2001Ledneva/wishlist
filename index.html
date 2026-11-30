@@ -32,6 +32,9 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 #msg{font-size:18px;line-height:1.4;min-height:26px;color:#FF9AA6}
 #toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#FFE66D;color:#2B2973;font:700 22px 'IBM Plex Mono',monospace;padding:18px 26px;display:none;z-index:60;box-shadow:6px 6px 0 #FF5FB8}
 #toast.on{display:block}
+#pressStart:hover{color:#FFE66D}
+#pressStart:focus-visible{outline:3px solid #8FF1FF;outline-offset:3px}
+#pressStart:active{transform:translateY(1px)}
 #demo{position:relative;background:#FF8FD0;color:#3A0F2A;font:700 16px 'IBM Plex Mono',monospace;text-align:center;padding:8px;z-index:40}
 
 </style>
@@ -113,6 +116,10 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
   #page svg[width="84"]{width:72px !important;height:auto !important}
   #page svg[width="50"]{width:42px !important;height:auto !important}
   #page{padding-bottom:102px !important}
+
+  /* три карточки декора и чая в ряд, чтобы третья не висела отдельно */
+  #sec-decor{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important}
+  #sec-decor > div{padding:20px 22px !important}
 
   /* обменник: три объёма в ряд, подпись сверху */
   #sec-cola{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:12px !important}
@@ -255,6 +262,8 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 /* Телефон и узкие экраны: возвращаем исходные крупные размеры.
    Телефон всегда сообщает ширину 1080 из-за viewport, поэтому сюда попадает. */
 @media (max-width:1099px){
+  /* на телефоне сетка остаётся в две колонки, третья карточка идёт во всю ширину */
+  #sec-decor > div:nth-child(3){grid-column:span 2}
   .fs84{font-size:84px !important}
   .fs56{font-size:56px !important}
   .fs50{font-size:50px !important}
@@ -338,7 +347,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 <div style="display: flex; flex-direction: column; gap: 10px">
 <div id="lvHead" class="pf fs20" style="font-size: 14px; color: #8FF1FF">LEVEL 25 · 27.12</div>
 <h1 class="pf fs84" style="margin: 0; font-size: 54px; color: #FFE66D; text-shadow: 6px 6px 0 #FF5FB8, 0 0 24px #FF8FD0">ВИШЛИСТ</h1>
-<div class="fs24" style="font-size: 16px; color: #FF8FD0">PRESS START ▸ читай до конца</div>
+<button id="pressStart" type="button" class="fs24" style="font-size: 16px; color: #FF8FD0; background: none; border: 0; padding: 0; font-family: inherit; line-height: inherit; cursor: pointer; text-align: left">PRESS START ▸ читай до конца</button>
 </div>
 </div>
 
@@ -347,7 +356,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 <div id="sec-quest" class="px" style="background: #FFE66D; color: #2B2973; padding: 36px 40px; display: flex; flex-direction: column; gap: 14px">
 <div class="fs22" style="font-size: 15px; font-weight: 700; letter-spacing: 0.1em">★ MAIN QUEST · ЦЕЛЬ</div>
 <div class="pf fs44" style="font-size: 28px">Деньги</div>
-<div class="fs24" style="font-size: 16px; line-height: 1.4">Я в целом достаточно себя радую и еще порадую в ближайшее время: купила/куплю 3d принтер. Поэтому теперь главная миссия - возместить кредитной карты и жить спокойно. Пожалуйста. Подарок отличный, я буду сильно рада !</div>
+<div class="fs24" style="font-size: 16px; line-height: 1.4">Я в целом достаточно себя радую и ещё порадую в ближайшее время: купила/куплю 3D-принтер. Поэтому теперь главная миссия - возместить все мои радостные расходы по кредитной карте и жить спокойно. Пожалуйста. Подарок отличный, я буду сильно рада!</div>
 <div class="fs22" style="font-size: 15px; font-weight: 700">Ссылка на сбор: [скоро появится]</div>
 </div>
 
@@ -358,7 +367,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 </div>
 <div class="px" style="background: #FF8FD0; color: #3A0F2A; padding: 30px; display: flex; flex-direction: column; gap: 12px">
 <div class="fs30" style="font-size: 20px; font-weight: 700">♥ БОНУС-УРОВЕНЬ</div>
-<div class="fs22" style="font-size: 15px; line-height: 1.4">Хочется подарить что-то вещевое к деньгам (или, не дай бог, вместо) — вот чему я буду рада:</div>
+<div class="fs22" style="font-size: 15px; line-height: 1.4">Если вдруг очень хочется подарить что-то вещевое или предметное (НОООО см. пункт ЦЕЛЬ) — вот чему я буду рада:</div>
 </div>
 </div>
 
@@ -384,7 +393,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <div class="fs24" style="font-size: 16px; color: #8FF1FF; letter-spacing: 0.1em">ОБМЕННИК</div>
-<h2 class="pf fs50" style="margin: 0; font-size: 33px; color: #FF8FD0; text-shadow: 5px 5px 0 #1A1850">Цветы → кола</h2>
+<h2 class="pf fs50" style="margin: 0; font-size: 33px; color: #FF8FD0; text-shadow: 5px 5px 0 #1A1850">Цветы ⇒ кола</h2>
 <div class="fs24" style="font-size: 16px; line-height: 1.4; max-width: 880px">Курс перевода цветов в колу — на ваше усмотрение. Но если берёте, опирайтесь на подсказки.</div>
 </div>
 <svg class="gl" width="150" height="225" style="transform: rotate(-8deg)" viewBox="0 0 24 36" shape-rendering="crispEdges" role="img" aria-label="Бутылка колы в праздничном колпаке и очках-сердечках с высунутым языком"><rect x="12" y="0" width="2" height="1" fill="#FFE66D"></rect><rect x="12" y="1" width="2" height="1" fill="#FF8FD0"></rect><rect x="11" y="2" width="1" height="1" fill="#FF8FD0"></rect><rect x="12" y="2" width="2" height="1" fill="#FFE66D"></rect><rect x="14" y="2" width="1" height="1" fill="#FF8FD0"></rect><rect x="11" y="3" width="1" height="1" fill="#FFE66D"></rect><rect x="12" y="3" width="2" height="1" fill="#FF8FD0"></rect><rect x="14" y="3" width="1" height="1" fill="#FFE66D"></rect><rect x="10" y="4" width="2" height="1" fill="#FF8FD0"></rect><rect x="12" y="4" width="2" height="1" fill="#FFE66D"></rect><rect x="14" y="4" width="2" height="1" fill="#FF8FD0"></rect><rect x="10" y="5" width="2" height="1" fill="#FFE66D"></rect><rect x="12" y="5" width="2" height="1" fill="#FF8FD0"></rect><rect x="14" y="5" width="2" height="1" fill="#FFE66D"></rect><rect x="9" y="6" width="9" height="1" fill="#FF8FD0"></rect><rect x="13" y="7" width="3" height="1" fill="#E8283C"></rect><rect x="10" y="8" width="2" height="1" fill="#6B3420"></rect><rect x="12" y="8" width="2" height="1" fill="#E8283C"></rect><rect x="16" y="8" width="1" height="1" fill="#E8283C"></rect><rect x="10" y="9" width="4" height="1" fill="#6B3420"></rect><rect x="20" y="9" width="1" height="1" fill="#FF5FB8"></rect><rect x="3" y="10" width="1" height="1" fill="#FF8FD0"></rect><rect x="10" y="10" width="4" height="1" fill="#6B3420"></rect><rect x="10" y="11" width="4" height="1" fill="#6B3420"></rect><rect x="9" y="12" width="6" height="1" fill="#6B3420"></rect><rect x="9" y="13" width="6" height="1" fill="#6B3420"></rect><rect x="8" y="14" width="8" height="1" fill="#6B3420"></rect><rect x="7" y="15" width="1" height="1" fill="#FF5FB8"></rect><rect x="8" y="15" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="15" width="1" height="1" fill="#FF5FB8"></rect><rect x="10" y="15" width="4" height="1" fill="#6B3420"></rect><rect x="14" y="15" width="1" height="1" fill="#FF5FB8"></rect><rect x="15" y="15" width="1" height="1" fill="#6B3420"></rect><rect x="16" y="15" width="1" height="1" fill="#FF5FB8"></rect><rect x="6" y="16" width="1" height="1" fill="#FF5FB8"></rect><rect x="7" y="16" width="1" height="1" fill="#FFFFFF"></rect><rect x="8" y="16" width="6" height="1" fill="#FF5FB8"></rect><rect x="14" y="16" width="1" height="1" fill="#FFFFFF"></rect><rect x="15" y="16" width="3" height="1" fill="#FF5FB8"></rect><rect x="6" y="17" width="5" height="1" fill="#FF5FB8"></rect><rect x="11" y="17" width="2" height="1" fill="#6B3420"></rect><rect x="13" y="17" width="5" height="1" fill="#FF5FB8"></rect><rect x="7" y="18" width="3" height="1" fill="#FF5FB8"></rect><rect x="10" y="18" width="4" height="1" fill="#6B3420"></rect><rect x="14" y="18" width="3" height="1" fill="#FF5FB8"></rect><rect x="7" y="19" width="1" height="1" fill="#6B3420"></rect><rect x="8" y="19" width="1" height="1" fill="#FF5FB8"></rect><rect x="9" y="19" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="19" width="5" height="1" fill="#6B3420"></rect><rect x="15" y="19" width="1" height="1" fill="#FF5FB8"></rect><rect x="16" y="19" width="1" height="1" fill="#6B3420"></rect><rect x="7" y="20" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="20" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="20" width="4" height="1" fill="#141026"></rect><rect x="14" y="20" width="3" height="1" fill="#6B3420"></rect><rect x="7" y="21" width="5" height="1" fill="#E8283C"></rect><rect x="12" y="21" width="2" height="1" fill="#FF8FD0"></rect><rect x="14" y="21" width="3" height="1" fill="#E8283C"></rect><rect x="2" y="22" width="1" height="1" fill="#FFE66D"></rect><rect x="7" y="22" width="1" height="1" fill="#E8283C"></rect><rect x="8" y="22" width="3" height="1" fill="#FFFFFF"></rect><rect x="11" y="22" width="1" height="1" fill="#E8283C"></rect><rect x="12" y="22" width="1" height="1" fill="#FF8FD0"></rect><rect x="13" y="22" width="1" height="1" fill="#FF5FB8"></rect><rect x="14" y="22" width="3" height="1" fill="#E8283C"></rect><rect x="7" y="23" width="3" height="1" fill="#E8283C"></rect><rect x="10" y="23" width="3" height="1" fill="#FFFFFF"></rect><rect x="13" y="23" width="4" height="1" fill="#E8283C"></rect><rect x="7" y="24" width="6" height="1" fill="#E8283C"></rect><rect x="13" y="24" width="3" height="1" fill="#FFFFFF"></rect><rect x="16" y="24" width="1" height="1" fill="#E8283C"></rect><rect x="21" y="24" width="1" height="1" fill="#FF8FD0"></rect><rect x="7" y="25" width="10" height="1" fill="#E8283C"></rect><rect x="7" y="26" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="26" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="26" width="7" height="1" fill="#6B3420"></rect><rect x="7" y="27" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="27" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="27" width="7" height="1" fill="#6B3420"></rect><rect x="8" y="28" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="28" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="28" width="6" height="1" fill="#6B3420"></rect><rect x="8" y="29" width="1" height="1" fill="#6B3420"></rect><rect x="9" y="29" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="29" width="6" height="1" fill="#6B3420"></rect><rect x="7" y="30" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="30" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="30" width="7" height="1" fill="#6B3420"></rect><rect x="4" y="31" width="1" height="1" fill="#FF5FB8"></rect><rect x="7" y="31" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="31" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="31" width="7" height="1" fill="#6B3420"></rect><rect x="20" y="31" width="1" height="1" fill="#FFE66D"></rect><rect x="7" y="32" width="2" height="1" fill="#6B3420"></rect><rect x="9" y="32" width="1" height="1" fill="#A45A3A"></rect><rect x="10" y="32" width="7" height="1" fill="#6B3420"></rect><rect x="8" y="33" width="8" height="1" fill="#6B3420"></rect></svg>
@@ -396,15 +405,15 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 </div>
 <div class="px" style="display: flex; background: #4A2F9C">
 <div style="width: 240px; flex-shrink: 0; background: #8FF1FF; color: #12304A; display: flex; align-items: center; justify-content: center; padding: 20px 10px"><div class="pf fs24" style="font-size: 16px">0,5–1 л</div></div>
-<div class="fs24" style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4"><div class="fs20" style="color: #8FF1FF; font-size: 14px; letter-spacing: 0.1em">СРЕДНИЙ ОБЪЁМ</div><div>Кола из брендов выше + любые лимонадики от PepsiCo и The Coca-Cola Company</div></div>
+<div class="fs24" style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4"><div class="fs20" style="color: #8FF1FF; font-size: 14px; letter-spacing: 0.1em">СРЕДНИЙ ОБЪЁМ</div><div>Кола из пункта выше + любые лимонадики от PepsiCo и The Coca-Cola Company</div></div>
 </div>
 <div class="px" style="display: flex; background: #4A2F9C">
 <div style="width: 240px; flex-shrink: 0; background: #FF8FD0; color: #3A0F2A; display: flex; align-items: center; justify-content: center; padding: 20px 10px"><div class="pf fs24" style="font-size: 16px">до 0,5 л</div></div>
-<div class="fs24" style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4"><div class="fs20" style="color: #FF8FD0; font-size: 14px; letter-spacing: 0.1em">МАЛЕНЬКИЙ ОБЪЁМ · ЛЮБАЯ КОЛА</div><div><span style="color: rgb(255, 230, 109); font-weight: 700">Топ:</span> классика, ваниль, вишня<br><span style="color: rgb(255, 230, 109); font-weight: 700">Остальные вкусы</span> — лайк<br><span style="color: rgb(255, 154, 166); font-weight: 700">−1 HP:</span> лимон и версия без сахара и без кофеина (чёрная) — не нравятся</div></div>
+<div class="fs24" style="padding: 26px 30px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4"><div class="fs20" style="color: #FF8FD0; font-size: 14px; letter-spacing: 0.1em">МАЛЕНЬКИЙ ОБЪЁМ · ЛЮБАЯ КОЛА</div><div><span style="color: rgb(255, 230, 109); font-weight: 700">Топ:</span> классика, ваниль, вишня<br><span style="color: rgb(255, 230, 109); font-weight: 700">Остальные вкусы</span> — лайк<br><span style="color: rgb(255, 154, 166); font-weight: 700">−1 HP:</span> лимон и версия без сахара и без кофеина (чёрная)</div></div>
 </div>
 </div>
 
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div id="sec-decor" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
 <div class="px fs22" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 32px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4">
 <div class="fs20" style="font-size: 14px; color: #FFC27A; letter-spacing: 0.1em">ДЕКОР</div>
 <div class="fs34" style="font-size: 22px; font-weight: 700">Monster</div>
@@ -418,6 +427,14 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 <div><span style="color: #FFE66D">Фаворит:</span> тропический жёлтый</div>
 <div><span style="color: #FFE66D">Ок:</span> без сахара, классический, ледяные мармеладки, ирга</div>
 <div style="color: #FF9AA6">Остальное — норм</div>
+</div>
+<div class="px fs22" style="background: #1E1650; box-shadow: inset 0 0 0 4px #7C8CFF, inset 0 0 0 8px #FF8FD0; padding: 32px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.4">
+<div class="fs20" style="font-size: 14px; color: #FFC27A; letter-spacing: 0.1em">ЗДОРОВАЯ АЛЬТЕРНАТИВА</div>
+<div class="fs34" style="font-size: 22px; font-weight: 700">Чай</div>
+<div><span style="color: #FFE66D">Зелёный:</span> сенча, улун, ходжича</div>
+<div><span style="color: #FFE66D">Чёрный:</span> классический, без добавок</div>
+<div><span style="color: #FFE66D">Пуэр:</span> шу и шэн, габа, смола пуэра</div>
+<div style="color: #FF9AA6">Не надо: ягодные, цветочные и любые ароматизированные</div>
 </div>
 </div>
 
@@ -448,7 +465,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 </div>
 
 <div id="sec-npc" style="display: flex; flex-direction: column; gap: 14px">
-<div class="fs22" style="font-size: 15px; line-height: 1.4; text-align: center">Вопросы по подаркам, брони и колам — к моим помощникам:</div>
+<div class="fs22" style="font-size: 15px; line-height: 1.4; text-align: center">Вопросы по подаркам, броням и колам — к моим помощникам:</div>
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
 <div class="px" style="background: #4A2F9C; padding: 26px 28px; display: flex; gap: 22px; align-items: center">
 <svg class="gl" width="84" height="102" viewBox="0 0 14 17" shape-rendering="crispEdges" role="img" aria-label="Пиксельный робот-помощник"><rect x="6" y="0" width="2" height="1" fill="#FFE66D"></rect><rect x="7" y="1" width="1" height="1" fill="#141026"></rect><rect x="7" y="2" width="1" height="1" fill="#141026"></rect><rect x="2" y="3" width="10" height="1" fill="#D9D3F2"></rect><rect x="2" y="4" width="1" height="1" fill="#D9D3F2"></rect><rect x="3" y="4" width="2" height="1" fill="#8FF1FF"></rect><rect x="5" y="4" width="4" height="1" fill="#D9D3F2"></rect><rect x="9" y="4" width="2" height="1" fill="#8FF1FF"></rect><rect x="11" y="4" width="1" height="1" fill="#D9D3F2"></rect><rect x="2" y="5" width="1" height="1" fill="#D9D3F2"></rect><rect x="3" y="5" width="2" height="1" fill="#8FF1FF"></rect><rect x="5" y="5" width="4" height="1" fill="#D9D3F2"></rect><rect x="9" y="5" width="2" height="1" fill="#8FF1FF"></rect><rect x="11" y="5" width="1" height="1" fill="#D9D3F2"></rect><rect x="2" y="6" width="10" height="1" fill="#D9D3F2"></rect><rect x="2" y="7" width="3" height="1" fill="#D9D3F2"></rect><rect x="5" y="7" width="4" height="1" fill="#141026"></rect><rect x="9" y="7" width="3" height="1" fill="#D9D3F2"></rect><rect x="2" y="8" width="10" height="1" fill="#D9D3F2"></rect><rect x="4" y="9" width="6" height="1" fill="#D9D3F2"></rect><rect x="1" y="10" width="12" height="1" fill="#D9D3F2"></rect><rect x="0" y="11" width="4" height="1" fill="#D9D3F2"></rect><rect x="4" y="11" width="2" height="1" fill="#FF8FD0"></rect><rect x="6" y="11" width="1" height="1" fill="#D9D3F2"></rect><rect x="7" y="11" width="2" height="1" fill="#FF8FD0"></rect><rect x="9" y="11" width="5" height="1" fill="#D9D3F2"></rect><rect x="0" y="12" width="4" height="1" fill="#D9D3F2"></rect><rect x="4" y="12" width="5" height="1" fill="#FF8FD0"></rect><rect x="9" y="12" width="5" height="1" fill="#D9D3F2"></rect><rect x="1" y="13" width="4" height="1" fill="#D9D3F2"></rect><rect x="5" y="13" width="3" height="1" fill="#FF8FD0"></rect><rect x="8" y="13" width="5" height="1" fill="#D9D3F2"></rect><rect x="1" y="14" width="5" height="1" fill="#D9D3F2"></rect><rect x="6" y="14" width="1" height="1" fill="#FF8FD0"></rect><rect x="7" y="14" width="6" height="1" fill="#D9D3F2"></rect><rect x="2" y="15" width="2" height="1" fill="#D9D3F2"></rect><rect x="10" y="15" width="2" height="1" fill="#D9D3F2"></rect><rect x="2" y="16" width="2" height="1" fill="#141026"></rect><rect x="10" y="16" width="2" height="1" fill="#141026"></rect></svg>
@@ -500,7 +517,7 @@ a{color:#FFE66D}a:hover{color:#FF8FD0}
 <nav class="hudbox" id="hudNav" aria-label="Разделы страницы">
 <a href="#sec-quest">&#9656; ЦЕЛЬ</a>
 <a href="#gifts">&#9656; ПОДАРКИ</a>
-<a href="#sec-cola">&#9656; ЦВЕТЫ &#8594; КОЛА</a>
+<a href="#sec-cola">&#9656; ЦВЕТЫ &#8658; КОЛА</a>
 <a href="#sec-timer">&#9656; ТАЙМЕР</a>
 <a href="#sec-npc">&#9656; КОНТАКТЫ</a>
 </nav>
@@ -537,19 +554,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
   var REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- демо-сервер (повторяет логику Apps Script) ----------
-  var demoGifts = [
-    ['01', 'Перьевая ручка Pilot Kakuno Madoromi', 'Любой цвет из трёх: Dream White, Dream Pink или Dream Brown · перо любое (F или M)', '', 1],
-    ['02', 'Конвертер Pilot CON-40 или CON-70', 'Для заправки ручки Kakuno из баночки, к ней подходят оба', '', 1],
-    ['03', 'Шариковая ручка Uni Jetstream Edge 0,28', 'Металлический корпус, чёрная', '', 1],
-    ['04', 'Гелевые ручки Uni-ball', 'Чёрная 0,38 или 0,5 мм + набор 8 цветов 0,38 мм', '', 1],
-    ['05', 'Филамент для 3D-принтера', '[тип, цвет и диаметр — уточняется]', '', 1],
-    ['06', 'Грунт универсальный GRAPONA, 12 л', '', '', 1],
-    ['07', 'Покрывало DOME «Хельга» 200×220', 'Микрофибра, серый / розовый', 'https://www.ozon.ru/product/dome-pokryvalo-na-divan-na-krovat-200h220-helga-mikrofibra-seryy-rozovyy-2371757035/', 1],
-    ['08', 'Манга «Наруто», книги 14–22', 'Издательство «Азбука», 3 тома в 1 книге · каждую книгу бронируют отдельно', '', 9],
-    ['09', 'Фитолампа Rootster Luminova 50 см, 42 Вт', 'Полный спектр, линейная, с подвесом', '', 1],
-    ['10', 'Рыхлый грунт «Ботанический Проект», 10 л', 'Готовый грунт для растений', '', 1],
-    ['11', 'Пуэр', 'Классический, без ягод, цветов и прочих добавок · можно сливочный или мандариновый (в мандарине) · крепкие землистые вкусы — супер', '', 1]
-  ].map(function (r) { return { id: r[0], name: r[1], details: r[2], link: r[3], price: '', qty: r[4] }; });
+  // Запасной список держать незачем: таблица подключена и список всегда
+  // приходит с сервера. Копия в файле только устаревала бы.
+  var demoGifts = [];
   var demoBookings = [];
   var demoFails = {};
   function norm(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
@@ -697,7 +704,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
     document.getElementById('dlgTitle').textContent = m === 'book' ? 'ЗАБРОНИРОВАТЬ' : 'ОТМЕНИТЬ БРОНЬ';
     document.getElementById('dlgGift').textContent = g.name;
     document.getElementById('dlgHint').textContent = m === 'book'
-      ? 'Придумай ПИН из 4 цифр — он нужен, чтобы потом отменить бронь. Имя увидит только именинница.'
+      ? 'Придумай ПИН из 4 цифр — он нужен, чтобы потом отменить бронь. Имя пригодится, если ПИН забудется: по нему бронь снимут вручную.'
       : (myPin(g.id)
         ? 'Имя и ПИН подставлены с этого устройства — просто нажми кнопку.'
         : 'Введи то же имя и ПИН, что и при брони. Забыл — напиши помощнику.');
@@ -861,6 +868,42 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
   setInterval(maybeLoad, 180000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) maybeLoad(); });
   window.addEventListener('focus', maybeLoad);
+
+  // ---------- PRESS START: прикол для тех, кто всё-таки нажмёт ----------
+  function burst(x, y) {
+    var cols = ['#FFE66D', '#FF8FD0', '#8FF1FF', '#FF5FB8', '#7CF29A'];
+    var e = document.createElement('span');
+    e.style.cssText = 'position:fixed;left:' + x + 'px;top:' + y + 'px;width:6px;height:6px;' +
+      'z-index:70;pointer-events:none;background:' + cols[Math.floor(Math.random() * cols.length)];
+    document.body.appendChild(e);
+    var a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 90, t0 = Date.now();
+    (function step() {
+      var k = (Date.now() - t0) / 700;
+      if (k >= 1) { if (e.parentNode) e.parentNode.removeChild(e); return; }
+      var ease = 1 - Math.pow(1 - k, 2);
+      e.style.transform = 'translate(' + Math.round(Math.cos(a) * d * ease) + 'px,' +
+        Math.round(Math.sin(a) * d * ease + k * k * 50) + 'px)';
+      e.style.opacity = String(1 - k);
+      requestAnimationFrame(step);
+    })();
+  }
+  var ps = document.getElementById('pressStart');
+  if (ps) {
+    var jokes = [
+      'ИГРА УЖЕ ИДЁТ, ЛИСТАЙ ВНИЗ',
+      'INSERT COIN... хотя нет, лучше колу',
+      'CHEAT CODE: вверх вверх вниз вниз - не сработал',
+      '+1 UP',
+      'ТЫ НАЖАЛ. МНЕ ПРИЯТНО'
+    ];
+    var jn = 0;
+    ps.addEventListener('click', function () {
+      toast(jokes[jn % jokes.length]); jn++;
+      if (REDUCE) return;
+      var r = ps.getBoundingClientRect();
+      for (var i = 0; i < 16; i++) burst(r.left + r.width * Math.random(), r.top + r.height / 2);
+    });
+  }
 })();
 
 </script>
