@@ -732,7 +732,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
       if (r && r.ok) {
         if (wasBook) remember(curId, name, pin); else forget(curId);
         gifts = r.data.gifts; render(); closeDlg();
-        toast(wasBook ? 'Готово! ПИН ' + pin + ' сохранён в этом браузере' : 'Бронь снята');
+        toast(wasBook ? 'Готово' : 'Бронь снята');
       } else {
         msg.textContent = (r && r.error) || 'Что-то пошло не так';
         okBtn.disabled = false;
