@@ -684,14 +684,17 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
         mid.appendChild(d);
       }
       var mine = !!myPin(g.id) && g.booked > 0;
-      var tag;
+      var tagEl = el('div', 'font-family: \'Press Start 2P\', monospace; font-size: 12px; line-height: 1.4; color: ' + (mine ? '#FFE66D' : (full ? '#FF8FD0' : '#8FF1FF')));
+      var pre = mine ? '★ ТВОЯ БРОНЬ · ' : '';
       if (unlimited) {
-        tag = 'НУЖНО ×∞' + (g.booked > 0 ? ' · УЖЕ ВЗЯЛИ ' + g.booked : '');
+        // знак бесконечности крупнее остального текста - иначе теряется
+        tagEl.appendChild(document.createTextNode(pre + 'НУЖНО '));
+        tagEl.appendChild(el('span', 'font-size: 1.7em; line-height: 0; vertical-align: -0.15em', '∞'));
+        if (g.booked > 0) tagEl.appendChild(document.createTextNode(' · УЖЕ ВЗЯЛИ ' + g.booked));
       } else {
-        tag = full ? '✓ ЗАБРОНИРОВАНО' : ('НУЖНО ×' + g.qty + (g.qty > 1 ? ' · СВОБОДНО ' + g.free : ''));
+        tagEl.textContent = pre + (full ? '✓ ЗАБРОНИРОВАНО' : ('НУЖНО ×' + g.qty + (g.qty > 1 ? ' · СВОБОДНО ' + g.free : '')));
       }
-      if (mine) tag = '★ ТВОЯ БРОНЬ · ' + tag;
-      mid.appendChild(el('div', 'font-family: \'Press Start 2P\', monospace; font-size: 12px; line-height: 1.4; color: ' + (mine ? '#FFE66D' : (full ? '#FF8FD0' : '#8FF1FF')), tag));
+      mid.appendChild(tagEl);
       row.appendChild(mid);
       var btns = el('div', 'display: flex; flex-direction: column; gap: 10px; align-items: stretch; flex-shrink: 0');
       if (!full) {
@@ -1005,9 +1008,6 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
     var total = 0, taken = 0;
     [].forEach.call(rows, function (r) {
       if (!r.querySelector('button') && r.textContent.indexOf('ЗАБРОНИРОВАНО') < 0) return;
-      // безлимитные в счётчик «разобрано» не идут: они не кончаются,
-      // и полоса из-за них никогда не заполнилась бы
-      if (r.dataset.unlimited === '1') return;
       total++;
       if (r.textContent.indexOf('✓ ЗАБРОНИРОВАНО') >= 0) taken++;
     });
