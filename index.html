@@ -1065,7 +1065,15 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
   // Текущий раздел считаем прямо по положению прокрутки: берём последний
   // раздел, чей верх уже прошёл линию на четверти высоты экрана.
   // IntersectionObserver здесь обновлялся ненадёжно и подсветка залипала.
+  // Клик по пункту подсвечивает его сразу и держит, пока идёт плавная
+  // прокрутка: иначе подсветка успевала перескочить на следующий раздел.
+  var lockUntil = 0;
+  links.forEach(function (a, i) {
+    a.addEventListener('click', function () { mark(targets[i]); lockUntil = Date.now() + 1200; });
+  });
+
   function updateActive() {
+    if (Date.now() < lockUntil) return;
     if (atBottom()) { markLast(); return; }
     // линия отсчитывается от верха того, что прокручивается, а не от окна:
     // колонка начинается ниже края окна и короче его
@@ -1073,7 +1081,13 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
     var box = (s === document.scrollingElement || s === document.documentElement)
       ? { top: 0, height: window.innerHeight }
       : s.getBoundingClientRect();
-    var line = box.top + box.height * 0.3, best = null;
+    // К концу страницы линия опускается с трети до трёх четвертей высоты.
+    // Последние разделы - таймер, контакты и подвал - вместе короче одного
+    // экрана, и до верхней трети таймер не доезжает никогда: прокрутка
+    // заканчивается раньше. С опускающейся линией он получает свой ход.
+    var leftToScroll = s.scrollHeight - s.clientHeight - s.scrollTop;
+    var tail = Math.max(0, Math.min(1, 1 - leftToScroll / Math.max(1, s.clientHeight)));
+    var line = box.top + box.height * (0.3 + 0.55 * tail), best = null;
     targets.forEach(function (t) {
       if (t && t.getBoundingClientRect().top <= line) best = t;
     });
