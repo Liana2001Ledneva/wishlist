@@ -663,9 +663,12 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
       return;
     }
     gifts.forEach(function (g) {
-      var full = g.free <= 0;
+      // количество не ограничено: такой подарок не кончается и не зачёркивается
+      var unlimited = !!g.unlimited;
+      var full = !unlimited && g.free <= 0;
       var row = el('div', 'background: ' + (full ? '#3A2680' : '#4A2F9C') + '; padding: 22px 28px; display: flex; gap: 22px; align-items: center');
       row.className = 'px';
+      if (unlimited) row.dataset.unlimited = '1';
       row.appendChild(el('span', 'font-family: \'Press Start 2P\', monospace; color: ' + (full ? '#8C7CC8' : '#FFE66D') + '; font-size: 24px', g.id));
       var mid = el('div', 'flex-grow: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0');
       mid.appendChild(el('div', 'font-size: 26px; font-weight: 700' + (full ? '; color: #B8A8E8; text-decoration: line-through' : ''), g.name));
@@ -681,7 +684,12 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
         mid.appendChild(d);
       }
       var mine = !!myPin(g.id) && g.booked > 0;
-      var tag = full ? '✓ ЗАБРОНИРОВАНО' : ('НУЖНО ×' + g.qty + (g.qty > 1 ? ' · СВОБОДНО ' + g.free : ''));
+      var tag;
+      if (unlimited) {
+        tag = 'НУЖНО ×∞' + (g.booked > 0 ? ' · УЖЕ ВЗЯЛИ ' + g.booked : '');
+      } else {
+        tag = full ? '✓ ЗАБРОНИРОВАНО' : ('НУЖНО ×' + g.qty + (g.qty > 1 ? ' · СВОБОДНО ' + g.free : ''));
+      }
       if (mine) tag = '★ ТВОЯ БРОНЬ · ' + tag;
       mid.appendChild(el('div', 'font-family: \'Press Start 2P\', monospace; font-size: 12px; line-height: 1.4; color: ' + (mine ? '#FFE66D' : (full ? '#FF8FD0' : '#8FF1FF')), tag));
       row.appendChild(mid);
@@ -749,8 +757,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
         : 'Введи то же имя и ПИН, что и при брони. Забыл — напиши помощнику.');
     var qw = document.getElementById('qtyWrap');
     fQty.textContent = '';
-    if (m === 'book' && g.free > 1) {
-      for (var i = 1; i <= g.free; i++) { var o = document.createElement('option'); o.value = i; o.textContent = i; fQty.appendChild(o); }
+    var maxQty = g.unlimited ? 10 : g.free;
+    if (m === 'book' && maxQty > 1) {
+      for (var i = 1; i <= maxQty; i++) { var o = document.createElement('option'); o.value = i; o.textContent = i; fQty.appendChild(o); }
       qw.style.display = '';
     } else qw.style.display = 'none';
     okBtn.textContent = m === 'book' ? 'ЗАБРОНИРОВАТЬ' : 'ОТМЕНИТЬ БРОНЬ';
@@ -996,6 +1005,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
     var total = 0, taken = 0;
     [].forEach.call(rows, function (r) {
       if (!r.querySelector('button') && r.textContent.indexOf('ЗАБРОНИРОВАНО') < 0) return;
+      // безлимитные в счётчик «разобрано» не идут: они не кончаются,
+      // и полоса из-за них никогда не заполнилась бы
+      if (r.dataset.unlimited === '1') return;
       total++;
       if (r.textContent.indexOf('✓ ЗАБРОНИРОВАНО') >= 0) taken++;
     });
