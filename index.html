@@ -667,12 +667,19 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbzQ0tX94NXL2pPE2w1NMpzUIl
       box.appendChild(row);
     });
   }
-  function load() {
+  function load(isRetry) {
     lastLoad = Date.now();
     return apiList().then(function (r) {
       if (r && r.ok) { gifts = r.gifts; render(); }
       else throw new Error();
     }).catch(function () {
+      // У Apps Script случаются разовые провалы: по замеру примерно один
+      // запрос из десяти не доходит. Даём одну повторную попытку через
+      // 2,5 секунды, прежде чем показывать гостю ошибку.
+      if (!isRetry) {
+        return new Promise(function (res) { setTimeout(res, 2500); })
+          .then(function () { return load(true); });
+      }
       if (!gifts.length) {
         box.textContent = '';
         box.appendChild(el('div', 'font-size: 22px; text-align: center; padding: 30px; color: #FF9AA6', 'Не получилось загрузить список. Обнови страницу чуть позже.'));
